@@ -787,3 +787,25 @@ body{background-attachment:fixed}
 .hudt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* UX-25 */
 .rtm{align-self:center;justify-self:end;text-align:right}
+
+/* donation screen (resident app) */
+.donback{align-self:flex-start;justify-self:start;width:auto}
+.donhero{background:color-mix(in srgb,var(--lime2) 22%,var(--bg));border-color:color-mix(in srgb,var(--lime) 45%,var(--line))}
+.donhero h3{font-size:18px}
+.donhero h3 .i,.donc h3 .i{color:var(--brandInk)}
+.donamts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.donamts button{padding-inline:4px;min-height:40px;font-weight:650}
+.donamts button[aria-pressed=true]{background:var(--gradT);color:#fff;border-color:transparent}
+.donother{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:14px}
+.donother span:first-child{flex:1;color:var(--mut)}
+.donother input{width:120px;min-height:40px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg);color:var(--ink);font:inherit;-moz-appearance:textfield}
+.donother input::-webkit-inner-spin-button,.donother input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.donpay{display:flex;margin-bottom:6px}
+.donpay button{flex:1}
+#donGo .btn[disabled]{opacity:.55;cursor:not-allowed}
+.donsplit{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px}
+.donsplit li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--soft);font-size:13.5px}
+.donsplit li span{display:flex;align-items:center;gap:6px;min-width:0}
+.donsplit small{color:var(--mut)}
+.donsplit .i{color:var(--brandInk)}
+.donother small{display:block;font-size:12px;white-space:nowrap}

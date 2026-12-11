@@ -37,6 +37,7 @@
 <symbol id="i-mrf" viewBox="0 0 24 24"><path d="M3 21V10l6-4v4l6-4v4l6-4v15zM7 16h2M11 16h2M15 16h2"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.3c2 .8 3.2 2.9 3.2 5.7"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
 <symbol id="i-sensor" viewBox="0 0 24 24"><path d="M12 13v.5M8.5 9.5a5 5 0 0 1 7 0M5.5 6.5a9 9 0 0 1 13 0M9 21h6l-1-6h-4z"/></symbol>
 </defs></svg>
 
@@ -77,6 +78,25 @@
       <div id="rDumps" class="stack"></div>
      </div>
      <div id="rtInbox" class="stack" hidden></div>
+     <div id="rtDonate" class="stack" hidden>
+      <button class="btn sm donback" data-act="rTab" data-t="home" aria-label="Back to home">‹ Home</button>
+      <div class="card donhero">
+       <h3><svg class="i"><use href="#i-heart"/></svg>Donate to Hakot today</h3>
+       <p class="sm">All donations will be directed to all drivers involved in servicing the community for a cleaner and healthier San Pedro.</p>
+      </div>
+      <div class="card">
+       <h3 id="donAmtH">Amount</h3>
+       <div class="chips donamts" role="group" aria-labelledby="donAmtH"><button data-act="donAmt" data-n="50">₱50</button><button data-act="donAmt" data-n="100">₱100</button><button data-act="donAmt" data-n="250">₱250</button><button data-act="donAmt" data-n="500">₱500</button></div>
+       <label class="donother"><span>Other amount <small id="donOtherH" class="mut">(₱10 to ₱50,000)</small></span><span class="peso">₱</span><input id="donOther" type="number" inputmode="numeric" min="10" max="50000" step="1" placeholder="e.g. 150" aria-describedby="donOtherH"></label>
+      </div>
+      <div class="card">
+       <h3 id="donPayH">Pay with</h3>
+       <div class="seg donpay" role="group" aria-labelledby="donPayH"><button data-act="donPay" data-m="GCash">GCash</button><button data-act="donPay" data-m="Maya">Maya</button><button data-act="donPay" data-m="Card">Card</button></div>
+       <p class="sm mut">Simulated: no real payment is made.</p>
+      </div>
+      <div id="donGo"></div>
+      <div id="donRes" class="stack"></div>
+     </div>
     </div>
     <nav class="tabbar" id="rTabs">
      <button data-act="rTab" data-t="home" aria-pressed="true"><svg class="i"><use href="#i-home"/></svg>Home</button>
@@ -95,6 +115,7 @@
      <li><svg class="i"><use href="#i-flag"/></svg><span>Missed-pickup reports that go to the priority queue, with status updates back.</span></li>
      <li><svg class="i"><use href="#i-star"/></svg><span>A rating after every pickup or skip, feeding the service evaluation panel.</span></li>
      <li><svg class="i"><use href="#i-camera"/></svg><span>Illegal dumping reports with photos and a map pin, tracked until the site is cleared.</span></li>
+     <li><svg class="i"><use href="#i-heart"/></svg><span>Donations shared equally by the drivers who serve the city (simulated payments).</span></li>
     </ul>
    </aside>
   </div>
