@@ -1551,7 +1551,7 @@ let ptr=false;
 addEventListener('pointerdown',()=>ptr=true,true);
 addEventListener('pointerup',()=>setTimeout(()=>ptr=false,0),true);
 addEventListener('pointercancel',()=>ptr=false,true);
-const BGS=['soft','light','white','dark'];
+const BGS=['soft','white','dark'];
 function setBg(v){if(!BGS.includes(v))v='soft';document.documentElement.dataset.bg=v;try{localStorage.setItem('hakot-bg',v)}catch(e){}document.querySelectorAll('#bgSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===v))}
 function togglePres(on){const p=$('#pres');p.hidden=!on;$('#presBtn').setAttribute('aria-expanded',on);if(on){p.style.top=$('.top').getBoundingClientRect().bottom+'px';const c=$('#pSteps li.cur');if(c)c.scrollIntoView({block:'nearest'})}}
 $('#presBtn').onclick=()=>togglePres($('#pres').hidden);
