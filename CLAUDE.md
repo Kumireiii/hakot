@@ -51,6 +51,7 @@ HAKOT (Hauling Alerts and Key Operations Tracker) is a clickable mock-up of a ga
   - Driver SOS / breakdown with reassignment decisions.
   - Flood / closure reroutes.
   - Illegal-dumping photo reports from residents and drivers.
+  - Resident "Sort at home" guide (`#rtSort`, `renderSort`): trucks stay mixed-only; it tells residents what to keep out of the bag (compost, junk shop / MRF, special waste).
   - Dashboard KPI cards are buttons that open their sections.
   - Resident, Driver and Dashboard views each have an `.explain` aside ("What a resident / driver / the city sees"). The dashboard one sits in a right column at ≥1100 px and below the console on smaller screens.
 

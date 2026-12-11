@@ -809,3 +809,22 @@ body{background-attachment:fixed}
 .donsplit .i{color:var(--brandInk)}
 .donother small{display:block;font-size:12px;white-space:nowrap}
 .donqr{display:block;width:min(100%,200px);height:auto;margin:4px auto 8px;border-radius:8px}
+
+/* sort at home (resident app) */
+.sortwhy{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;font-size:14px}
+.sortwhy li{display:flex;gap:8px;align-items:flex-start}
+.sortwhy .i{color:var(--brandInk);margin-top:1px}
+.sorth{font-size:15px;margin:4px 2px -2px}
+.sortg{box-shadow:inset 4px 0 0 var(--sgc)}
+.sortg h3 small{font-weight:500;color:var(--mut);font-size:12.5px;margin-left:2px}
+.sortg h3 .i{color:var(--sgc)}
+.sortg.hit{outline:2px solid var(--sgc);outline-offset:-1px}
+.sortgo{margin-top:6px}
+.sg-bio{--sgc:#009c41}.sg-rec{--sgc:#2f80c9}.sg-res{--sgc:#7a8794}.sg-spc{--sgc:#d9480f}
+[data-bg=dark] .sg-rec{--sgc:#6fb0ee}[data-bg=dark] .sg-res{--sgc:#aab6c2}[data-bg=dark] .sg-spc{--sgc:#ff8a50}[data-bg=dark] .sg-bio{--sgc:#78cb43}
+.sortq button{min-height:36px}
+.sortq button[aria-pressed=true]{background:var(--gradT);color:#fff;border-color:transparent}
+.sorta{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--sgc) 12%,var(--bg));box-shadow:inset 4px 0 0 var(--sgc);font-size:14px}
+.sorta .i{color:var(--sgc);margin-top:1px}
+.sorta span{display:block;color:var(--ink);margin-top:2px}
+.sortnote{padding:0 4px}

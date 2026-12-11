@@ -965,6 +965,19 @@ const winTxt=z=>`${fmtT(z.win[0])} – ${fmtT(z.win[1])}`;
 /* ---- donations (simulated: no payment is made) ---- */
 const peso=n=>'₱'+Math.round(n).toLocaleString('en-PH');
 const donAmt=()=>{const D=S.don;if(D.amt)return D.amt;const n=Math.round(+D.other);return n>=10&&n<=50000?n:0};
+/* Sort at home (resident guide). Trucks still collect one mixed stream; this is advice for what to keep out of the bag. */
+const SORT=[
+ {k:'bio',fil:'Nabubulok',name:'Biodegradable',ic:'leaf',eg:'Food scraps, fruit and vegetable peels, leaves, coffee grounds, eggshells',go:'Compost it in a pot, pit or sack at home, or bring it to your barangay composting area.'},
+ {k:'rec',fil:'Nare-recycle',name:'Recyclable',ic:'recycle',eg:'Plastic and glass bottles, cans, cartons, paper, cardboard, clean hard plastic',go:'Rinse, dry and flatten. Sell it to a junk shop or give it to your barangay MRF.'},
+ {k:'res',fil:'Residwal',name:'Residual',ic:'truck',eg:'Diapers, sachets, wrappers, styrofoam, used tissue, cigarette butts',go:'This is what the Hakot truck is for. Bag it, tie it shut and put it out on your pickup day.'},
+ {k:'spc',fil:'Espesyal',name:'Special waste',ic:'alert',eg:'Batteries, bulbs, old phones and chargers, paint, expired medicine, broken glass, needles',go:'Keep it in its own box, away from children. Wrap anything sharp. Ask your barangay when CENRO collects it.'}];
+const SORTQ=[['Banana peel','bio'],['Leftover rice','bio'],['Dry leaves','bio'],['PET bottle','rec'],['Tin can','rec'],['Cardboard box','rec'],['Shampoo sachet','res'],['Diaper','res'],['Styro food box','res'],['Battery','spc'],['Old phone','spc'],['Light bulb','spc']];
+function renderSort(){
+ hx('#sortBins').innerHTML=SORT.map(g=>`<div class="card sortg sg-${g.k}${S.ui.sortQ&&SORTQ[S.ui.sortQ-1][1]===g.k?' hit':''}"><h3>${ic(g.ic)}${g.name} <small>${g.fil}</small></h3><p class="sm mut">${g.eg}</p><p class="sm sortgo"><b>Where it goes:</b> ${g.go}</p></div>`).join('');
+ hx('#sortQ').innerHTML=SORTQ.map(([n],i)=>`<button data-act="sortQ" data-n="${i+1}" aria-pressed="${S.ui.sortQ===i+1}">${n}</button>`).join('');
+ const q=S.ui.sortQ&&SORTQ[S.ui.sortQ-1],g=q&&SORT.find(x=>x.k===q[1]);
+ hx('#sortA').innerHTML=g?`<div class="sorta sg-${g.k}">${ic(g.ic)}<div><b>${q[0]}: ${g.name} (${g.fil})</b><span>${g.go}</span></div></div>`:'';
+}
 function renderDon(){
  const D=S.don,amt=donAmt(),h=H(S.ui.resHH);
  $$('.donamts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===D.amt));
@@ -1027,6 +1040,7 @@ function renderRes(){
   a+=`<button class="btn wide ${quiet?'':'acc'}" data-act="rPress" style="${quiet?'':'min-height:54px;font-size:16px'}">${ic('bin')}My bin is full</button><p class="sm mut" style="margin-top:-4px">Tells your barangay you need an extra pickup before your next schedule.</p>`;
  }
  a+=`<button class="btn wide" data-act="rTab" data-t="report">${ic('camera')}Report illegal dumping</button>`;
+ a+=`<button class="btn wide" data-act="rTab" data-t="sort">${ic('leaf')}How to sort at home</button>`;
  a+=`<div class="card donc"><h3>${ic('heart')}Donate to Hakot today</h3><p class="sm mut">All donations go to the drivers who keep San Pedro clean.</p><button class="btn wide" data-act="rTab" data-t="donate">${ic('heart')}Donate</button></div>`;
  const reps=S.reps.filter(r=>r.hh===h.id&&r.day===S.day);
  for(const R of reps){
@@ -1044,7 +1058,8 @@ function renderRes(){
   <div class="card"><h3>On pickup days</h3><ul class="stack sm" style="margin:0;padding-left:18px">
    <li>Put your garbage out by ${fmtT(Z.win[0])}, bags tied shut.</li>
    <li>Leave the bin where the truck can reach it from the street.</li>
-   <li>Bin full before your next pickup? Tap <b>My bin is full</b> on Home.</li></ul></div>`;
+   <li>Bin full before your next pickup? Tap <b>My bin is full</b> on Home.</li>
+   <li>Keep food scraps, recyclables and special waste out of the bag. See <b>How to sort at home</b> on Home.</li></ul></div>`;
  // inbox
  const ib=S.inbox[h.id]||[];
  hx('#rtInbox').innerHTML=ib.length?ib.slice(0,30).map(n=>`<div class="card row" style="align-items:flex-start;flex-wrap:nowrap">${ic(n.icon)}<div><b>${esc(n.title)}</b> <span class="sm mut">${fmtT(n.t)}</span><p class="sm">${esc(n.body)}</p></div></div>`).join(''):'<p class="empty">No notifications yet today.</p>';
@@ -1052,9 +1067,10 @@ function renderRes(){
  renderDF('res');
  const my=S.dump.filter(r=>r.hh===h.id).sort((x,y)=>y.abs-x.abs);
  hx('#rDumps').innerHTML=my.length?`<h3 style="font-size:15px">Your reports</h3>`+my.map(dumpMine).join(''):'';
- ['home','sched','report','inbox','donate'].forEach(t=>{$('#rt'+t[0].toUpperCase()+t.slice(1)).hidden=S.ui.resTab!==t});
- $$('#rTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(S.ui.resTab==='donate'?'home':S.ui.resTab)));
+ ['home','sched','report','inbox','donate','sort'].forEach(t=>{$('#rt'+t[0].toUpperCase()+t.slice(1)).hidden=S.ui.resTab!==t});
+ $$('#rTabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(['donate','sort'].includes(S.ui.resTab)?'home':S.ui.resTab)));
  renderDon();
+ renderSort();
 }
 
 /* ================= driver app ================= */
@@ -1475,7 +1491,8 @@ function togglePlay(){S.running=!S.running;S.ui.played=true;$('#play').classList
 const ACT={
  donAmt:d=>{S.don.amt=+d.n;S.don.other='';$('#donOther').value=''},
  donGo:()=>{const amt=donAmt(),h=H(S.ui.resHH);if(!amt)return;const x={hh:h.id,amt,pay:S.don.pay,t:S.t,day:S.day};S.don.list.push(x);S.don.last=x;requestAnimationFrame(()=>$('#donRes').scrollIntoView({block:'nearest'}));notifyRes(h.id,'heart','Donation received',`Thank you for your ${peso(amt)} donation. It is shared equally among all garbage truck drivers.`)},
- rTab:d=>{S.ui.resTab=d.t;if(d.t==='donate')$('#rScr').scrollTop=0;if(d.t==='inbox')S.ui.rUnread=0},
+ sortQ:d=>{S.ui.sortQ=S.ui.sortQ===+d.n?0:+d.n},
+ rTab:d=>{S.ui.resTab=d.t;if(d.t==='donate'||d.t==='sort')$('#rScr').scrollTop=0;if(d.t==='inbox')S.ui.rUnread=0},
  dTab:d=>{S.ui.drvTab=d.t;if(d.t==='log')S.ui.dUnread=0},
  rPress:()=>press(S.ui.resHH),
  rUnpress:()=>{const h=H(S.ui.resHH),i=S.press.map(p=>p.hh===h.id&&p.day===S.day).lastIndexOf(true);if(i>=0){S.press.splice(i,1);log(`Bin-full press withdrawn: ${hn(h)}`,'req',h.brgy);const ib=S.inbox[h.id]||[],j=ib.findIndex(n=>n.title==='Bin-full request sent');if(j>=0)ib.splice(j,1)}if(!S.press.some(p=>p.hh===h.id&&p.day===S.day)){h.binFull=false;stopsOf(h.id).forEach(s=>{if(s.status==='pending')s.binFull=false})}},
