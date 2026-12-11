@@ -51,6 +51,7 @@ HAKOT (Hauling Alerts and Key Operations Tracker) is a clickable mock-up of a ga
   - Flood / closure reroutes.
   - Illegal-dumping photo reports from residents and drivers.
   - Dashboard KPI cards are buttons that open their sections.
+  - Resident, Driver and Dashboard views each have an `.explain` aside ("What a resident / driver / the city sees"). The dashboard one sits in a right column at ≥1100 px and below the console on smaller screens.
 
 ## Publishing
 - **Artifact:** slug `19b322bf-a8eb-45b8-b58a-b1a2fe051e52`, private (owner).

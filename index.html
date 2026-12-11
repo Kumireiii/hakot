@@ -93,6 +93,8 @@ h1,h2,h3,p{margin:0}
 #stage[data-v=driver] #paneRes,#stage[data-v=driver] #paneDash,
 #stage[data-v=dashboard] #paneRes,#stage[data-v=dashboard] #paneDrv{display:none}
 #stage[data-v=resident] .explain,#stage[data-v=driver] .explain{display:block}
+#paneDash .explain{max-width:none;margin-top:10px}
+#stage[data-v=dashboard] #paneDash .explain{display:block}
 @media (max-width:720px){#stage[data-v=demo]{grid-template-columns:minmax(0,1fr)}}
 
 /* phone */
@@ -353,6 +355,11 @@ tr.hl td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
  .phone{height:min(100%,800px);width:auto;aspect-ratio:9/18.6;max-width:390px}
  #paneDash .dash{flex:1;min-height:0}
  #stage[data-v=dashboard] .dash{max-width:1500px;width:100%;margin:0 auto}
+ #stage[data-v=dashboard] #paneDash{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,22vw,340px);grid-template-rows:auto minmax(0,1fr);column-gap:22px;row-gap:8px}
+ #stage[data-v=dashboard] #paneDash .cap{grid-column:1/-1}
+ #stage[data-v=dashboard] #paneDash .explain{margin:0;overflow:auto;padding:2px 4px 8px 2px}
+ #paneDash .explain h2{font-size:30px}
+ #paneDash .explain li{padding:8px 12px;font-size:14px}
 }
 @media (max-width:600px){
  .top{gap:8px}
@@ -442,7 +449,8 @@ body{background:radial-gradient(900px 520px at -5% -10%,light-dark(#dff2c8,#0f2a
 .cap span:last-child{color:var(--mut);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 .explain{color:var(--ink)}
 .explain h2{font-weight:800;font-size:38px}
-.explain h2 em{color:var(--brand);background:linear-gradient(transparent 64%,#bfe063aa 64%);padding:0 2px}
+.explain h2 em{color:light-dark(#00702f,#8fe0a5);text-decoration:underline solid var(--lime);text-decoration-thickness:.11em;text-underline-offset:.14em;text-decoration-skip-ink:none}
+.explain b{color:var(--ink)}
 .explain p{color:var(--mut)}
 .explain li{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 14px;align-items:center;box-shadow:var(--shadow-sm)}
 .explain li .i{width:34px;height:34px;padding:7px;border-radius:50%;background:var(--soft);color:var(--brand);margin:0}
@@ -1072,6 +1080,19 @@ body{background-attachment:fixed}
     </div>
    </div>
   </div>
+  <aside class="explain">
+   <h2>What the <em>city</em> sees</h2>
+   <p>The web console for CENRO and barangay officials. Switch <b>Viewing</b> from all barangays to one, and tap any number card to open its section.</p>
+   <ul>
+    <li><svg class="i"><use href="#i-map"/></svg><span>Every truck live on the city map, with its load and stops left.</span></li>
+    <li><svg class="i"><use href="#i-bin"/></svg><span>Bin-full requests clustered on a map, so crews see where garbage is piling up.</span></li>
+    <li><svg class="i"><use href="#i-check"/></svg><span>A serviced tracker: every household marked Collected, Skipped or Missed.</span></li>
+    <li><svg class="i"><use href="#i-flag"/></svg><span>Missed-pickup reports in a priority queue; one tap sends a truck back.</span></li>
+    <li><svg class="i"><use href="#i-swap"/></svg><span>Reassignment options when a truck's weight sensor says it is full.</span></li>
+    <li><svg class="i"><use href="#i-alert"/></svg><span>SOS alerts, floods and road closures, with trucks rerouted around them.</span></li>
+    <li><svg class="i"><use href="#i-chart"/></svg><span>Service evaluation: system numbers next to resident ratings.</span></li>
+   </ul>
+  </aside>
  </section>
 </main>
 <div class="hud" id="hud" hidden role="region" aria-label="Pitch step"><button class="btn sm" id="hudPrev" data-act="stepPrev" aria-label="Previous step">‹</button><div class="hudt" id="hudT"></div><button class="btn sm pri" id="hudNext" data-act="stepNext">Next</button><button class="hudx" data-act="hudX" aria-label="Hide step bar">×</button></div>

@@ -33,7 +33,10 @@ console.log('arrived?',await ev(()=>__t.S.emg.filter(e=>e.day===3).map(e=>e.id+'
 await p.click('#emMain [data-act=emgEnd]');await p.waitForTimeout(300);
 console.log('after resolve: HK-01',await ev(()=>{const t=__t.T('HK-01');return t.status+' target='+t.target}),'| banner hidden:',await ev(()=>document.querySelector('#dEmg').hidden));
 // 3. CENRO closes a road by tapping the emergency map, then reopens it
-const box=await (await p.$('#mEmg')).boundingBox();await p.mouse.click(box.x+box.width*.55,box.y+box.height*.55);await p.waitForTimeout(300);
+const box=await (await p.$('#mEmg')).boundingBox();
+// tap a spot near the middle that has no truck or label on it (those swallow the tap)
+const spot=await p.evaluate(b=>{for(const [fx,fy] of [[.55,.55],[.5,.6],[.6,.5],[.45,.55],[.55,.65],[.5,.45],[.4,.6],[.6,.6]]){const x=b.x+b.width*fx,y=b.y+b.height*fy,e=document.elementFromPoint(x,y);if(e&&e.closest('#mEmg')&&!e.closest('[data-act]'))return [x,y]}return [b.x+b.width*.55,b.y+b.height*.55]},box);
+await p.mouse.click(spot[0],spot[1]);await p.waitForTimeout(300);
 console.log('picker:',await txt('#emSide .card:last-child'));
 await p.click('#emSide [data-act=cenroClose]');await p.waitForTimeout(300);
 console.log('closures now:',await ev(()=>__t.S.closures.filter(c=>c.status==='active').map(c=>c.id+' '+c.street+' by '+c.by).join(' | ')));
