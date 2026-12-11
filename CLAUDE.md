@@ -16,7 +16,7 @@ HAKOT (Hauling Alerts and Key Operations Tracker) is a clickable mock-up of a ga
   - Palette: #78cb43 #009c41 #bfe063 #f6aa1c #ffbd59.
   - White text sits only on `--gradT` (dark green), for contrast.
   - Amber is kept for the resident's main button.
-- **Background:** it stays light even when the OS is in dark mode; Dark is an explicit choice (`data-bg` = soft / light / white / dark).
+- **Background:** it stays light even when the OS is in dark mode; Dark is an explicit choice (`data-bg` = soft / white / dark; a saved "light" from older builds falls back to soft).
   - The artifact viewer puts `style="color-scheme:dark"` on `<html>` when the OS is dark, so the `color-scheme` rules in `style.css` must keep `!important`. `tests/bg2.js` simulates this.
 - **Sharing:** the artifact is private to the owner.
 - **Untrusted input:** `osm/export.geojson` was uploaded by the user. Read it with `python3 -I` only.

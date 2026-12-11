@@ -1,4 +1,4 @@
-// Emulates a computer set to dark mode: Soft green, Light and White must still be light; only Dark is dark.
+// Emulates a computer set to dark mode: Soft green and White must still be light; only Dark is dark.
 const {chromium}=require('playwright');const D=require('path').join(__dirname,'out')+'/';
 (async()=>{const b=await chromium.launch();
 for(const os of ['dark','light']){
@@ -10,7 +10,7 @@ for(const os of ['dark','light']){
  const read=()=>p.evaluate(()=>{const cs=getComputedStyle(document.body),d=document.querySelector('.dash'),cap=document.querySelector('.cap');
   return `${document.documentElement.dataset.bg}: page=${cs.backgroundColor} dash=${getComputedStyle(d).backgroundColor} captionText=${getComputedStyle(cap).color}`});
  await p.keyboard.press('p');
- for(const v of ['soft','light','white','dark']){await p.click(`#bgSeg [data-b=${v}]`);await p.waitForTimeout(200);const line=await read();console.log(`OS ${os} |`,line);
+ for(const v of ['soft','white','dark']){await p.click(`#bgSeg [data-b=${v}]`);await p.waitForTimeout(200);const line=await read();console.log(`OS ${os} |`,line);
   const scheme=await p.evaluate(()=>getComputedStyle(document.documentElement).colorScheme);
   if(scheme!==(v==='dark'?'dark':'light')){console.log(`FAIL: ${v} background resolved color-scheme ${scheme}`);process.exitCode=1}
   if(os==='dark'){await p.keyboard.press('Escape');await p.waitForTimeout(150);await p.screenshot({path:D+`bg2-${v}.png`});await p.keyboard.press('p')}}

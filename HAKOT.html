@@ -566,7 +566,6 @@ tr.hl td{background:light-dark(#eef7e5,#1a2d1f)}
 .brand small b,.brand .wm b{font-size:inherit;letter-spacing:inherit;line-height:inherit}
 
 /* background choices (Presenter → Background) */
-:root[data-bg=light] body{background:#f8fbf4}
 :root[data-bg=white] body{background:#ffffff}
 :root[data-bg=white] .dash{box-shadow:0 0 0 1px var(--line),var(--shadow)}
 :root[data-bg=white] .phone{box-shadow:0 0 0 2px #1f3a29,0 24px 48px -24px #05301a66}
@@ -1128,7 +1127,7 @@ body{background-attachment:fixed}
   </div>
   <div>
    <h3>Background</h3>
-   <div class="seg" id="bgSeg" role="group" aria-label="Background"><button data-act="bg" data-b="soft">Soft green</button><button data-act="bg" data-b="light">Light</button><button data-act="bg" data-b="white">White</button><button data-act="bg" data-b="dark">Dark</button></div>
+   <div class="seg" id="bgSeg" role="group" aria-label="Background"><button data-act="bg" data-b="soft">Soft green</button><button data-act="bg" data-b="white">White</button><button data-act="bg" data-b="dark">Dark</button></div>
   </div>
   <div>
    <h3>Behaviour</h3>
@@ -2681,7 +2680,7 @@ let ptr=false;
 addEventListener('pointerdown',()=>ptr=true,true);
 addEventListener('pointerup',()=>setTimeout(()=>ptr=false,0),true);
 addEventListener('pointercancel',()=>ptr=false,true);
-const BGS=['soft','light','white','dark'];
+const BGS=['soft','white','dark'];
 function setBg(v){if(!BGS.includes(v))v='soft';document.documentElement.dataset.bg=v;try{localStorage.setItem('hakot-bg',v)}catch(e){}document.querySelectorAll('#bgSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===v))}
 function togglePres(on){const p=$('#pres');p.hidden=!on;$('#presBtn').setAttribute('aria-expanded',on);if(on){p.style.top=$('.top').getBoundingClientRect().bottom+'px';const c=$('#pSteps li.cur');if(c)c.scrollIntoView({block:'nearest'})}}
 $('#presBtn').onclick=()=>togglePres($('#pres').hidden);

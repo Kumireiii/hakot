@@ -45,7 +45,7 @@ Open `HAKOT.html` in any modern browser. It is a single self-contained file:
 | `→` or `N` | Next pitch step (11 steps) |
 | `←` | Previous pitch step |
 | `Space` | Play or pause the simulation |
-| `B` | Change the background (soft, light, white, dark) |
+| `B` | Change the background (soft green, white, dark) |
 
 To open a single screen directly, add `#driver` or `#dashboard` to the end of the file's address.
 

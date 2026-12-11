@@ -552,7 +552,6 @@ tr.hl td{background:light-dark(#eef7e5,#1a2d1f)}
 .brand small b,.brand .wm b{font-size:inherit;letter-spacing:inherit;line-height:inherit}
 
 /* background choices (Presenter → Background) */
-:root[data-bg=light] body{background:#f8fbf4}
 :root[data-bg=white] body{background:#ffffff}
 :root[data-bg=white] .dash{box-shadow:0 0 0 1px var(--line),var(--shadow)}
 :root[data-bg=white] .phone{box-shadow:0 0 0 2px #1f3a29,0 24px 48px -24px #05301a66}
