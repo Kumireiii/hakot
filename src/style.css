@@ -809,3 +809,4 @@ body{background-attachment:fixed}
 .donsplit small{color:var(--mut)}
 .donsplit .i{color:var(--brandInk)}
 .donother small{display:block;font-size:12px;white-space:nowrap}
+.tipjar img{display:block;width:min(100%,240px);height:auto;margin:8px auto 0;border-radius:12px}
