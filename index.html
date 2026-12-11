@@ -32,7 +32,9 @@
 --hn:light-dark(#8c9884,#56665b);
 --shadow:0 24px 48px -24px light-dark(#05301a59,#000c);--shadow-sm:0 6px 18px -10px light-dark(#05301a40,#000a);
 --hfont:Poppins,"Plus Jakarta Sans",system-ui,sans-serif}
-:root[data-bg=dark]{color-scheme:dark}
+/* the artifact viewer writes style="color-scheme:dark" on <html> when the OS is dark; !important outranks it so the Background choice decides */
+:root{color-scheme:light!important}
+:root[data-bg=dark]{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
