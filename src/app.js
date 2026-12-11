@@ -968,11 +968,10 @@ const donAmt=()=>{const D=S.don;if(D.amt)return D.amt;const n=Math.round(+D.othe
 function renderDon(){
  const D=S.don,amt=donAmt(),h=H(S.ui.resHH);
  $$('.donamts button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===D.amt));
- $$('.donpay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===D.pay));
- hx('#donGo').innerHTML=`<button class="btn pri wide" data-act="donGo" style="min-height:54px;font-size:16px"${amt?'':' disabled'}>${ic('heart')}${amt?`Donate ${peso(amt)} with ${D.pay}`:'Choose an amount'}</button>`;
+ hx('#donGo').innerHTML=`<button class="btn pri wide" data-act="donGo" style="min-height:54px;font-size:16px"${amt?'':' disabled'}>${ic('heart')}${amt?`Donate ${peso(amt)}`:'Choose an amount'}</button>`;
  const drv=S.trucks.map(t=>t.driver),tot=D.list.reduce((x,d)=>x+d.amt,0),mine=D.list.filter(d=>d.hh===h.id);
  let r='';
- if(D.last&&D.last.hh===h.id)r+=`<div class="sentc" role="status">${ic('check')}<div><b>Thank you! ${peso(D.last.amt)} sent with ${D.last.pay}</b><span>Shared equally: ${peso(D.last.amt/drv.length)} for each of ${drv.length} drivers.</span></div></div>`;
+ if(D.last&&D.last.hh===h.id)r+=`<div class="sentc" role="status">${ic('check')}<div><b>Thank you! ${peso(D.last.amt)} donated</b><span>Shared equally: ${peso(D.last.amt/drv.length)} for each of ${drv.length} drivers.</span></div></div>`;
  r+=`<div class="card"><h3>${ic('users')}Where it goes</h3><p class="sm mut">${peso(tot)} raised from ${D.list.length} donations${mine.length?`, ${peso(mine.reduce((x,d)=>x+d.amt,0))} from your household`:''}. Split equally among all ${drv.length} drivers.</p>
   <ul class="donsplit">${S.trucks.map(t=>`<li><span>${ic('truck')}${esc(t.driver)} <small>${t.id}</small></span><b>${peso(tot/drv.length)}</b></li>`).join('')}</ul><p class="sm mut">Simulated data.</p></div>`;
  hx('#donRes').innerHTML=r;
@@ -1475,7 +1474,6 @@ function setView(v){
 function togglePlay(){S.running=!S.running;S.ui.played=true;$('#play').classList.remove('hint');$('#play').innerHTML=ic(S.running?'pause':'play','f');$('#play').setAttribute('aria-label',S.running?'Pause simulation':'Play simulation');bump()}
 const ACT={
  donAmt:d=>{S.don.amt=+d.n;S.don.other='';$('#donOther').value=''},
- donPay:d=>{S.don.pay=d.m},
  donGo:()=>{const amt=donAmt(),h=H(S.ui.resHH);if(!amt)return;const x={hh:h.id,amt,pay:S.don.pay,t:S.t,day:S.day};S.don.list.push(x);S.don.last=x;requestAnimationFrame(()=>$('#donRes').scrollIntoView({block:'nearest'}));notifyRes(h.id,'heart','Donation received',`Thank you for your ${peso(amt)} donation. It is shared equally among all garbage truck drivers.`)},
  rTab:d=>{S.ui.resTab=d.t;if(d.t==='donate')$('#rScr').scrollTop=0;if(d.t==='inbox')S.ui.rUnread=0},
  dTab:d=>{S.ui.drvTab=d.t;if(d.t==='log')S.ui.dUnread=0},
