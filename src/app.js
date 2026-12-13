@@ -989,8 +989,73 @@ function renderDon(){
   <ul class="donsplit">${S.trucks.map(t=>`<li><span>${ic('truck')}${esc(t.driver)} <small>${t.id}</small></span><b>${peso(tot/drv.length)}</b></li>`).join('')}</ul><p class="sm mut">Simulated data.</p></div>`;
  hx('#donRes').innerHTML=r;
 }
+/* ================= sign-up gate (simulated) & Facebook link ================= */
+// Placeholder: put the real Hakot Facebook page address here, e.g. 'https://www.facebook.com/yourpage'.
+// While it is empty, the button shows a "coming soon" notice and the app stays fully offline.
+const FB_URL='';
+const DEMO_CODE='123456';
+const fbCard=()=>`<div class="card fbc"><h3>${ic('fb')}Follow Hakot on Facebook</h3><p class="sm mut">Get updates first: schedule changes, holiday pickups and cleanup drives.</p><button class="btn wide" data-act="fb">${ic('fb')}Open our Facebook page</button></div>`;
+const maskPh=d=>d?`+63 ${d[0]}•• ••• ${d.slice(-4)}`:'+63 (demo)';
+const fmtPh=d=>`+63 ${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}`;
+function suReset(){S.ui.su={g:'phone',phone:'',brgy:null,idType:'Barangay ID',photo:false,err:{}};['suPhone','suCode'].forEach(i=>$('#'+i).value='');$('#suConsent').checked=false}
+function ensureReg(hid){if(S.reg[hid]?.st!=='ok'){S.reg[hid]={st:'ok',id:'VR-'+S.idc.vr++,phone:'',brgy:H(hid).brgy,idType:'Barangay ID',t:S.t,day:S.day,auto:true};if(hid===S.ui.resHH)suReset()}}
+function idCard(type,brgy,h,cls=''){
+ const ph=type==='PhilSys ID',hd=ph?'#d6e4f5':'#bfe063';
+ return `<svg class="idimg ${cls}" viewBox="0 0 172 108" role="img" aria-label="Photo of a sample ${type} (simulated)"><rect x="1" y="1" width="170" height="106" rx="9" fill="#f6f8f1" stroke="#c9d6bf"/><path d="M1 10a9 9 0 0 1 9-9h152a9 9 0 0 1 9 9v12H1z" fill="${hd}"/><text x="10" y="15.5" font-size="9" font-weight="800" fill="#1d3a12">${ph?'PHILSYS ID':'BARANGAY ID'} · SAMPLE</text><rect x="10" y="30" width="38" height="46" rx="4" fill="#e1e7d8"/><circle cx="29" cy="46" r="9" fill="#b6c2aa"/><path d="M14 76c2-12 28-12 30 0z" fill="#b6c2aa"/><text x="56" y="38" font-size="8.5" font-weight="700" fill="#333">${esc(hn(h))}</text><text x="56" y="50" font-size="8" fill="#555">Brgy. ${esc(Bg(brgy).name)}, San Pedro</text><rect x="56" y="58" width="84" height="5" rx="2.5" fill="#d7ddcf"/><rect x="56" y="68" width="62" height="5" rx="2.5" fill="#d7ddcf"/><rect x="10" y="84" width="152" height="12" rx="3" fill="#e9ede3"/><text x="94" y="99" font-size="16" font-weight="800" fill="#b03a2e" fill-opacity=".38" text-anchor="middle" transform="rotate(-10 94 92)">SIMULATED</text></svg>`;
+}
+function renderGate(h){
+ const R=S.reg[h.id],ok=R?.st==='ok',u=S.ui.su;
+ $('#rGate').hidden=ok;$('#rScr').hidden=!ok;$('#rTabs').hidden=!ok;$('.res .ah').hidden=!ok;
+ if(ok)return true;
+ const g=R&&(R.st==='pending'||u.g!=='id')?'wait':u.g;
+ $$('#rGate .gstep').forEach(e=>e.hidden=e.dataset.g!==g);
+ $('#suErrP').textContent=u.err.P||'';$('#suErrO').textContent=u.err.O||'';$('#suErrI').textContent=u.err.I||'';
+ if(g==='otp')$('#suSentTo').textContent=`We sent a code to ${fmtPh(u.phone)}.`;
+ if(g==='id'){
+  $('#suPhoneOk').textContent=fmtPh(u.phone||'9175550123');
+  if(!$('#suBrgy').value)$('#suBrgy').value=h.brgy;
+  $$('#suIdType button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===u.idType));
+  hx('#suIdPrev').innerHTML=u.photo?`<div class="idprev">${idCard(u.idType,$('#suBrgy').value||h.brgy,h)}<span class="sm mut">${ic('check')}Photo ready. Sample image only.</span></div>`:'';
+  $('#suPhotoB').innerHTML=ic('camera')+(u.photo?'Retake photo':`Take a photo of your ${u.idType}`);
+ }
+ if(g==='wait'){
+  const B=Bg(R.brgy);
+  hx('#suWait').innerHTML=R.st==='pending'
+   ?`<div class="card donhero"><h3>${ic('clock')}Waiting for barangay review</h3><p class="sm">Barangay ${esc(B.name)} staff are checking your ${esc(R.idType)}. You can use Hakot as soon as they approve it, usually within 1 working day.</p>${stepper([['Phone verified',true],['ID sent',true],['Approved',false]])}<p class="sm mut" style="margin-top:8px">Request ${R.id} · sent ${fmtT(R.t)}</p></div>`
+   :`<div class="card" style="box-shadow:inset 4px 0 0 var(--bad)"><h3>${ic('alert')}We could not check your ID</h3><p class="sm">Barangay ${esc(B.name)}: ${esc(R.reason||'the photo is blurry or cut off')}. Please send a new photo.</p><button class="btn pri wide" data-act="suRetry" style="margin-top:8px">${ic('camera')}Send a new photo</button></div>`;
+  hx('#suFb').innerHTML=fbCard();
+ }
+ return false;
+}
+function submitReg(){
+ const h=H(S.ui.resHH),u=S.ui.su;u.err={};
+ if(!u.photo)u.err.I='Take a photo of your ID first.';
+ else if(!$('#suConsent').checked)u.err.I='Tick the box to agree to the ID check.';
+ if(u.err.I)return;
+ const brgy=$('#suBrgy').value||h.brgy;
+ S.reg[h.id]={st:'pending',id:'VR-'+S.idc.vr++,phone:u.phone||'9175550123',brgy,idType:u.idType,t:S.t,day:S.day};
+ u.g='wait';$('#suConsent').checked=false;
+ log(`New resident sign-up: ${hn(h)} sent a ${u.idType} for review`,'id',brgy);
+ toast(`New resident ID to review: ${hn(h)}`,'ids');
+}
+function reviewReg(hid,ok){
+ const R=S.reg[hid],h=H(hid);if(!R||R.st!=='pending')return;
+ R.rt=S.t;R.rday=S.day;
+ if(ok){R.st='ok';log(`Resident approved: ${hn(h)} (${R.idType}). ID photo deleted.`,'id',R.brgy);notifyRes(hid,'check','Welcome to Hakot!','Your ID was approved. Your pickup schedule and live truck tracking are ready.');if(hid===S.ui.resHH){suReset();S.ui.resTab='home'}}
+ else{R.st='rej';R.reason='the photo is blurry or cut off';log(`Clearer ID photo requested from ${hn(h)}`,'id',R.brgy);notifyRes(hid,'alert','ID not approved yet','Please send a clearer photo of your ID.');if(hid===S.ui.resHH){S.ui.su.g='wait';S.ui.su.photo=false}}
+}
+function seedReg(){
+ S.reg={};S.hh.forEach(h=>{S.reg[h.id]={st:'ok',id:'VR-'+S.idc.vr++,phone:'',brgy:h.brgy,idType:'Barangay ID',t:0,day:S.day-30,auto:true}});
+ delete S.reg[S.ui.resHH];S.ui.signHH=S.ui.resHH;
+ const bs=S.brgys.filter(b=>b.id!==H(S.ui.resHH).brgy).slice(0,3);
+ bs.forEach((b,i)=>{const h=S.hh.filter(x=>x.brgy===b.id).slice(-1)[0];if(h)S.reg[h.id]={st:'pending',id:'VR-'+S.idc.vr++,phone:`9${18+i*2}55501${40+i*7}`,brgy:b.id,idType:i%2?'PhilSys ID':'Barangay ID',t:S.t-[58,35,12][i],day:S.day}});
+ suReset();
+}
+
 function renderRes(){
  const h=H(S.ui.resHH),B=Bg(h.brgy),P=Pk(h.purok),Z=zoneOf(h);
+ $('#rPick').value=h.id;
+ if(!renderGate(h)){$('#capRes').textContent=`${hn(h)} · signing up`;$('#rBadge').textContent='';return}
  hx('#rWho').innerHTML=`<b>${esc(hn(h))}</b><span>${esc(addr(h))}, ${P.name}, ${esc(B.name)}</span>`;
  $('#capRes').textContent=`${hn(h)} · ${B.name}`;
  $('#rPick').value=h.id;
@@ -1041,6 +1106,7 @@ function renderRes(){
  }
  a+=`<button class="btn wide" data-act="rTab" data-t="report">${ic('camera')}Report illegal dumping</button>`;
  a+=`<button class="btn wide" data-act="rTab" data-t="sort">${ic('leaf')}How to sort at home</button>`;
+ a+=fbCard();
  a+=`<div class="card donc"><h3>${ic('heart')}Donate to Hakot today</h3><p class="sm mut">All donations go to the drivers who keep San Pedro clean.</p><button class="btn wide" data-act="rTab" data-t="donate">${ic('heart')}Donate</button></div>`;
  const reps=S.reps.filter(r=>r.hh===h.id&&r.day===S.day);
  for(const R of reps){
@@ -1167,10 +1233,10 @@ function renderDash(){
  $('#cEmg').textContent=oe.length||'';$('#cDump').textContent=dNew||'';
  hx('#dKpis').innerHTML=[[`${act} / ${trucksFor(f).length}`,'Trucks on route',0,'live'],[`${m.done} / ${m.sched}`,'Stops collected today',0,'svc'],[m.missed,'Missed today',m.missed>0,'svc'],[m.open,'Priority reports open',m.open>0,'pq'],[dOpen,`Illegal dumping open${dNew?` · ${dNew} new`:''}`,dNew>0,'dump'],[m.press,'Bin-full presses today',0,'req']]
   .map(([v,l,a,sec])=>`<button class="kpi ${a?'alert':''}" data-act="sec" data-s="${sec}" aria-label="${esc(l)}: ${esc(v)}. Open section"><b>${v}</b><span>${esc(l)}</span></button>`).join('');
- $('#cPq').textContent=m.open||'';$('#cRsg').textContent=openD||'';
+ $('#cPq').textContent=m.open||'';$('#cIds').textContent=Object.values(S.reg).filter(R=>R.st==='pending'&&(S.ui.filter==='all'||R.brgy===S.ui.filter)).length||'';$('#cRsg').textContent=openD||'';
  $$('#dNav button').forEach(b=>{const on=b.dataset.s===S.ui.sec;b.setAttribute('aria-pressed',on);if(on&&S.ui.lastSec!==S.ui.sec){S.ui.lastSec=S.ui.sec;navScrollB=b}}); // scrolled in renderAll, after all writes
  $$('.sec').forEach(s=>s.classList.toggle('on',s.dataset.sec===S.ui.sec));
- ({live:dLive,req:dReq,svc:dSvc,pq:dPq,rsg:dRsg,emg:dEmgSec,dump:dDumpSec,zones:dZones,eval:dEval})[S.ui.sec]();
+ ({live:dLive,req:dReq,svc:dSvc,pq:dPq,rsg:dRsg,emg:dEmgSec,dump:dDumpSec,ids:dIds,zones:dZones,eval:dEval})[S.ui.sec]();
 }
 function truckCard(tr){
  const p=tr.load/tr.cap,col=p>=.9?'bad':p>=.8?'warn':'ok',sv=servingB(tr),left=pend(tr).length;
@@ -1242,6 +1308,19 @@ function dSvc(){
   }
   hx('#svWeek').innerHTML=`<div class="tbl"><div class="wk" style="min-width:560px">${g}</div></div><div class="legend"><span><i style="background:color-mix(in srgb,var(--ok) 40%,transparent)"></i>✓ Collected</span><span><i style="background:color-mix(in srgb,var(--warn) 40%,transparent)"></i>… Pending</span><span><i style="background:color-mix(in srgb,var(--bad) 40%,transparent)"></i>✕ Missed at least one stop</span><span>Future days show scheduled pickups</span></div>`;
  }
+}
+function dIds(){
+ const f=S.ui.filter,L=Object.entries(S.reg).filter(([,R])=>!R.auto&&(R.st!=='ok'||R.rday===S.day)&&(f==='all'||R.brgy===f));
+ const ord={pending:0,rej:1,ok:2};L.sort((a,b)=>ord[a[1].st]-ord[b[1].st]||a[1].t-b[1].t);
+ $('#idP').textContent=`New resident sign-ups${f==='all'?' across the city':' in '+Bg(f).name}. Barangay staff compare the ID with their list of residents, then approve or ask for a clearer photo. ID photos are deleted once reviewed (Data Privacy Act of 2012). Simulated data.`;
+ if(!L.length){hx('#idList').innerHTML='<p class="empty">No sign-ups waiting. New residents appear here after they send their ID.</p>';return}
+ hx('#idList').innerHTML=L.map(([hid,R])=>{
+  const h=H(hid),pen=R.st==='pending';
+  const tag={pending:'<span class="tag bad">Waiting</span>',rej:'<span class="tag warn">Clearer photo requested</span>',ok:`<span class="tag ok">${ic('check')}Approved</span>`}[R.st];
+  return `<div class="pqi ${pen?'pending':''}"><div class="row"><h4>${R.id} · ${esc(hn(h))}</h4>${tag}<span class="sp"></span><span class="sm mut">${pen?`waiting <b data-ago="${R.t}">${fmtD(S.t-R.t)}</b>`:`reviewed ${fmtT(R.rt)}`}</span></div>
+   <div class="idrow">${pen?idCard(R.idType,R.brgy,h):''}<div class="sm idfacts"><span>Barangay <b>${esc(Bg(R.brgy).name)}</b>${R.brgy!==h.brgy?' <span class="tag warn">not the address on file</span>':''}</span><span>${ic('phone')}${maskPh(R.phone)} · code verified</span><span>${ic('id')}${esc(R.idType)} · consent given</span>${pen?'':'<span class="mut">ID photo deleted after review</span>'}</div></div>
+   ${pen?`<div class="row"><button class="btn sm pri" data-act="idOk" data-h="${hid}">${ic('check')}Approve resident</button><button class="btn sm" data-act="idNo" data-h="${hid}">${ic('x')}Ask for a clearer photo</button></div>`:''}</div>`;
+ }).join('');
 }
 function dPq(){
  const f=S.ui.filter,l=S.reps.filter(r=>r.day===S.day&&(f==='all'||r.brgy===f));
@@ -1426,6 +1505,7 @@ function dfSend(c){
 /* ================= presenter ================= */
 const STEPS=[
  ['Three apps, one live system','Demo view, press play',()=>{setView('demo');if(!S.running)togglePlay()}],
+ ['Resident signs up','Phone code, then a Barangay or PhilSys ID; approve it in ID review',()=>{S.ui.resHH=S.ui.signHH;delete S.reg[S.ui.resHH];suReset();S.ui.resTab='home';S.ui.sec='ids';setView('demo')}],
  ['Resident: the truck is coming','Live ETA and map',()=>{scenario('follow');setView('resident');S.ui.resTab='home'}],
  ['Driver: collect and weigh','Tap Collected; the sensor reading climbs',()=>{setView('driver');S.ui.drvTab='route';S.ui.navOpen=false;const tr=T(S.ui.drvTruck);if(!S.set.manual){S.set.manual=true;$('#setManual').checked=true;S.ui.manualByStep=true}let g=0;while(!busy(tr)&&nextStop(tr)&&!['holding','emergency','done','toMRF','unloading'].includes(tr.status)&&g++<4000)step(.05)}],
  ['Bin-full presses cluster','Dashboard request map',()=>{scenario('cluster');S.ui.sec='req';setView('demo')}],
@@ -1439,8 +1519,8 @@ const STEPS=[
 ];
 function runStep(i){
  i=Math.max(0,Math.min(STEPS.length-1,i));
- if(S.ui.manualByStep&&i!==2){S.set.manual=false;$('#setManual').checked=false;S.ui.manualByStep=false}
- S.ui.steps[i]=true;S.ui.stepCur=i;S.ui.hudOff=false;STEPS[i][2]();togglePres(false);bump();
+ if(S.ui.manualByStep&&i!==3){S.set.manual=false;$('#setManual').checked=false;S.ui.manualByStep=false}
+ S.ui.steps[i]=true;S.ui.stepCur=i;S.ui.hudOff=false;STEPS[i][2]();if(i!==1)ensureReg(S.ui.resHH);togglePres(false);bump();
 }
 function renderPres(){
  const cur=S.ui.stepCur,hud=$('#hud');hud.hidden=cur==null||S.ui.hudOff;document.documentElement.toggleAttribute('data-hud',!hud.hidden);
@@ -1466,6 +1546,9 @@ function scenario(k){
  if(k==='flood'){if(tr.status==='emergency'){toast(`${tr.id} is stopped for an emergency. Pick another truck in the driver app.`,'emg');return}if(!closeAhead(tr,'Flooded',true))toast('No road ahead of this truck to close.','emg')}
  if(k==='dumpForm'){const h=H(S.ui.resHH),F=S.ui.df.res=newDF();let n=h.node;withSeed(99+S.dump.length,()=>{for(let i=0;i<4;i++){const es=ADJ[n];const e=C.edges[es[Math.floor(rnd()*es.length)]];n=e[0]===n?e[1]:e[0]}});F.node=n;F.center=[h.x,h.y];F.photos=[{s:0}];F.kind=DKIND[0];F.size='Medium';$('#dfLm-R').value='Vacant lot beside the creek';S.ui.resTab='report';$('#rScr').scrollTop=0}
  if(k==='day')nextDay();
+ if(k==='verify')ensureReg(S.ui.resHH);
+ if(k==='signout'){delete S.reg[S.ui.resHH];suReset()}
+ if(['press','skip','report','follow','dumpForm'].includes(k))ensureReg(S.ui.resHH);
  bump();
 }
 function nextDay(){
@@ -1491,6 +1574,20 @@ function togglePlay(){S.running=!S.running;S.ui.played=true;$('#play').classList
 const ACT={
  donAmt:d=>{S.don.amt=+d.n;S.don.other='';$('#donOther').value=''},
  donGo:()=>{const amt=donAmt(),h=H(S.ui.resHH);if(!amt)return;const x={hh:h.id,amt,pay:S.don.pay,t:S.t,day:S.day};S.don.list.push(x);S.don.last=x;requestAnimationFrame(()=>$('#donRes').scrollIntoView({block:'nearest'}));notifyRes(h.id,'heart','Donation received',`Thank you for your ${peso(amt)} donation. It is shared equally among all garbage truck drivers.`)},
+ fb:()=>{if(FB_URL)window.open(FB_URL,'_blank','noopener');else showPush('Res','fb','Facebook page coming soon','This is a placeholder. The real Hakot page will open here.')},
+ suDemoPhone:()=>{$('#suPhone').value='917 555 0123';S.ui.su.err={}},
+ suSend:()=>{const u=S.ui.su;let d=$('#suPhone').value.replace(/\D/g,'');if(/^63\d{10}$/.test(d))d=d.slice(2);if(/^0\d{10}$/.test(d))d=d.slice(1);
+  if(!/^9\d{9}$/.test(d)){u.err={P:'Enter 10 digits starting with 9, for example 917 555 0123.'};return}
+  u.phone=d;u.g='otp';u.err={};$('#suCode').value='';requestAnimationFrame(()=>$('#suCode').focus())},
+ suDemoCode:()=>{$('#suCode').value=DEMO_CODE;S.ui.su.err={}},
+ suVerify:()=>{const u=S.ui.su;if($('#suCode').value.replace(/\D/g,'')!==DEMO_CODE){u.err={O:'That code is not right. Check the SMS and try again.'};return}u.g='id';u.err={};$('#suBrgy').value=H(S.ui.resHH).brgy},
+ suBack:d=>{S.ui.su.g=d.g;S.ui.su.err={}},
+ suIdType:d=>{S.ui.su.idType=d.v},
+ suPhoto:()=>{S.ui.su.photo=true;S.ui.su.err={}},
+ suSubmit:()=>submitReg(),
+ suRetry:()=>{S.ui.su.g='id';S.ui.su.photo=false;S.ui.su.err={}},
+ idOk:d=>reviewReg(d.h,true),
+ idNo:d=>reviewReg(d.h,false),
  sortQ:d=>{S.ui.sortQ=S.ui.sortQ===+d.n?0:+d.n},
  rTab:d=>{S.ui.resTab=d.t;if(d.t==='donate'||d.t==='sort')$('#rScr').scrollTop=0;if(d.t==='inbox')S.ui.rUnread=0},
  dTab:d=>{S.ui.drvTab=d.t;if(d.t==='log')S.ui.dUnread=0},
@@ -1575,13 +1672,15 @@ $('#presBtn').onclick=()=>togglePres($('#pres').hidden);
 $('#play').onclick=togglePlay;
 $('#speed').onchange=e=>{S.speed=+e.target.value};
 $('#views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
-$('#rPick').onchange=e=>{S.ui.resHH=e.target.value;S.ui.df.res=newDF();S.ui.rate={stars:0,tags:[]};S.ui.rUnread=0;bump()};
+$('#rPick').onchange=e=>{S.ui.resHH=e.target.value;suReset();S.ui.df.res=newDF();S.ui.rate={stars:0,tags:[]};S.ui.rUnread=0;bump()};
 $('#dPick').onchange=e=>{S.ui.drvTruck=e.target.value;S.ui.navView='follow';S.ui.df.drv=newDF();S.ui.dUnread=0;bump()};
 $('#dFilter').onchange=e=>{S.ui.filter=e.target.value;S.ui.sel=null;bump()};
 $('#setAuto').onchange=e=>{S.set.auto=e.target.checked;if(S.set.auto)S.decs.filter(d=>d.status==='open').forEach(d=>applyDecision(d,decOptions(T(d.truck)).rec,true));bump()};
 $('#setManual').onchange=e=>{S.set.manual=e.target.checked;bump()};
 $('#donOther').oninput=e=>{S.don.other=e.target.value;S.don.amt=e.target.value?0:S.don.amt;renderDon()};
 $('#setRandom').onchange=e=>{S.set.random=e.target.checked};
+[['suPhone','suSend'],['suCode','suVerify']].forEach(([i,a])=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT[a]({});bump()}}));
+$('#suBrgy').onchange=()=>bump();
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){togglePres(false);return}
  if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -1600,7 +1699,7 @@ function init(){
  if(S.ui.manualByStep)$('#setManual').checked=false;
  SEED=26121;
  Object.assign(S,{t:410,day:3,wk:0,running:false,speed:+$('#speed').value||.25,ver:1,drawn:0,zver:1,sn:0,advanced:false,
-  trucks:TRK.map(t=>({...t})),past:[],press:[],reps:[],decs:[],rates:[],log:[],emg:[],closures:[],dump:[],idc:{em:502,rc:701,id:801},inbox:{},dinbox:{},later:[],silent:true,
+  trucks:TRK.map(t=>({...t})),past:[],press:[],reps:[],decs:[],rates:[],log:[],emg:[],closures:[],dump:[],idc:{em:502,rc:701,id:801,vr:301},inbox:{},dinbox:{},later:[],silent:true,
   set:{auto:$('#setAuto').checked,manual:$('#setManual').checked,random:$('#setRandom').checked}});
  Object.assign(S.ui,{drvTruck:'HK-01',sel:null,rate:{stars:0,tags:[]},rUnread:0,dUnread:0,steps:{},df:{res:newDF(),drv:newDF()},cpick:null,dSel:null,duP:'open',roadEdges:null,navOpen:false,navView:'follow',stepCur:null,hudOff:false,manualByStep:false});
  CLOSED.clear();RC.clear();
@@ -1610,12 +1709,14 @@ function init(){
  S.ui.resHH='H1';
  while(S.t<START)step(.05);
  const ps=pend(T('HK-01'));S.ui.resHH=(ps[5]||ps[ps.length-1]||{hh:'H1'}).hh;
+ seedReg();
  {const h0=H(S.ui.resHH);S.press=S.press.filter(p=>!(p.hh===h0.id&&p.day===S.day));h0.binFull=false;stopsOf(h0.id).forEach(s=>{s.binFull=false})}
  S.silent=false;zDrawn='';
  if(S.running)togglePlay();else{$('#play').innerHTML=ic('play','f')}
  $('#play').classList.add('hint');
  $('#rPick').innerHTML=S.brgys.map(b=>`<optgroup label="${esc(b.name)}">${S.hh.filter(h=>h.brgy===b.id).map(h=>`<option value="${h.id}">${h.code} · ${esc(h.stn)}</option>`).join('')}</optgroup>`).join('');
  $('#dPick').innerHTML=S.trucks.map(t=>`<option value="${t.id}">${t.id} · ${esc(t.driver)}</option>`).join('');
+ $('#suBrgy').innerHTML=S.brgys.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');$('#suBrgy').value='';
  $('#dFilter').innerHTML=`<option value="all">All barangays (CENRO)</option>`+S.brgys.map(b=>`<option value="${b.id}">Barangay ${esc(b.name)}</option>`).join('');
  $('#toasts').innerHTML='';['dSheet','sosSheet','roadSheet','dfSheet','repSheet'].forEach(id=>$('#'+id).hidden=true);
  ['R','D'].forEach(X=>{$('#dfLm-'+X).value='';$('#dfNote-'+X).value=''});

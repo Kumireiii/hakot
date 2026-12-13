@@ -21,6 +21,7 @@ await p.selectOption('#speed','1.5');await p.waitForSelector('#nAct [data-act=dC
 await p.click('[data-act=dSkip] >> visible=true');await p.waitForTimeout(200);await p.click('[data-act=skipR]');await p.waitForTimeout(300);
 await p.click('[data-act=dTab][data-t=stops] >> visible=true');await p.waitForTimeout(300);await p.screenshot({path:SP+'e-drvstops.png'});
 await p.click('#dtStops [data-t=route]');await p.click('[data-act=dTab][data-t=log] >> visible=true');await p.waitForTimeout(300);
+await p.$eval('[data-act=sc][data-k=verify]',e=>e.click()); // signed-in resident (sign-up is tested in signup.js)
 await p.click('#views [data-v=resident]');await p.waitForTimeout(200);
 await p.click('[data-act=rTab][data-t=sched]');await p.waitForTimeout(300);await p.screenshot({path:SP+'e-ressched.png'});
 await p.click('[data-act=rTab][data-t=inbox]');await p.waitForTimeout(300);

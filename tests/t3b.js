@@ -9,15 +9,15 @@ const txt=s=>p.evaluate(s=>document.querySelector(s).innerText.replace(/\s+/g,' 
 await p.keyboard.press('p');await p.waitForTimeout(200);
 await p.screenshot({path:SP+'b0.png'});
 // step 1-2
-for(const i of [0,1]){await p.$eval(`[data-act=step][data-i="${i}"]`,e=>e.click());await p.waitForTimeout(300)}
+for(const i of [0,2]){await p.$eval(`[data-act=step][data-i="${i}"]`,e=>e.click());await p.waitForTimeout(300)}
 await p.waitForTimeout(100);
 await p.keyboard.press('Escape');
 await p.waitForTimeout(3000);
 await p.screenshot({path:SP+'b1.png'});
 await p.keyboard.press('p');
 await p.$eval('[data-act=sc][data-k=full]',e=>e.click());await p.waitForTimeout(300);
-await p.$eval('[data-act=step][data-i="3"]',e=>e.click());await p.waitForTimeout(300);
-await p.$eval('[data-act=step][data-i="4"]',e=>e.click());await p.waitForTimeout(400);
+await p.$eval('[data-act=step][data-i="4"]',e=>e.click());await p.waitForTimeout(300);
+await p.$eval('[data-act=step][data-i="5"]',e=>e.click());await p.waitForTimeout(400);
 console.log('RES after skip:',await txt('#rActs'));
 await p.keyboard.press('Escape');
 await p.click('[data-act=rReport]');await p.waitForTimeout(400);

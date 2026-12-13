@@ -44,6 +44,7 @@ await p.screenshot({path:D+'i-emg2.png'});
 await p.click('#emSide [data-act=reopen]');await p.waitForTimeout(300);
 console.log('after reopen:',await ev(()=>__t.S.closures.map(c=>c.id+':'+c.status).join(',')),'CLOSED size',await ev(()=>__t.CLOSED.size));
 // 4. resident illegal dumping report with a real uploaded photo
+await p.$eval('[data-act=sc][data-k=verify]',e=>e.click()); // signed-in resident (sign-up is tested in signup.js)
 await p.click('#views [data-v=resident]');await p.click('#rTabs [data-t=report]');await p.waitForTimeout(300);
 await p.setInputFiles('input[data-photo=res]',require('path').join(__dirname,'dump.png'));await p.waitForTimeout(600);
 console.log('photo thumbs:',await ev(()=>document.querySelectorAll('#dfPh-R canvas[data-p]').length));

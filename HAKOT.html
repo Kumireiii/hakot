@@ -843,6 +843,37 @@ body{background-attachment:fixed}
 .sorta span{display:block;color:var(--ink);margin-top:2px}
 .sortnote{padding:0 4px}
 
+/* ===== sign-up gate (simulated) & Facebook link ===== */
+.gate .card h3 .i,.fbc h3 .i{color:var(--brandInk)}
+.gfield{display:flex;align-items:center;gap:8px;margin-top:10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:0 6px 0 14px;min-height:46px}
+.gfield:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+.gfield .pre{font-weight:700;color:var(--mut)}
+.gfield input,.gfield select{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:10px 4px;outline:0}
+.gfield select{padding-right:8px}
+.gerr{color:var(--bad);font-size:13px;font-weight:600;min-height:4px;margin:6px 2px}
+.gerr:empty{margin:2px 0}
+.gdemo{display:flex;margin:8px auto 0;border-style:dashed;color:var(--mut);font-weight:600}
+.gsms{display:grid;gap:2px;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--soft2);font-size:13.5px}
+.gsms small{color:var(--mut);font-size:11.5px}
+.gconsent{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:13px;line-height:1.35}
+.gconsent input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#009c41}
+.gate #suIdType{margin:10px 0}
+.idprev{display:grid;gap:6px;justify-items:center;margin-bottom:10px}
+.idprev .sm{display:flex;gap:5px;align-items:center}
+.idprev .i{color:var(--ok)}
+.idimg{display:block;width:100%;max-width:250px;height:auto;border-radius:10px;box-shadow:0 6px 16px -10px #0006}
+.gsteps{margin:2px 4px 0}
+.gsim{text-align:center;font-size:12px}
+.fbc h3 .i,.fblink .i{color:#1877f2}
+.fbc h3{display:flex;align-items:center;gap:7px}
+.fblink{display:inline-flex;align-items:center;gap:7px;align-self:center;border:0;background:none;color:var(--brandInk);font-weight:650;font-size:13.5px;text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:4px 8px}
+.idrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.idrow .idimg{width:190px;flex:none}
+.idfacts{display:grid;gap:5px}
+.idfacts>span{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gate #suIdType button[aria-pressed=true]{background:var(--gradT);color:#fff;border-color:transparent}
+.gate .fbc h3 .i,.fbc .i,.fblink .i{color:#1877f2}
+
 </style>
 </head>
 <body>
@@ -887,6 +918,9 @@ body{background-attachment:fixed}
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.8a3.2 3.2 0 0 1 0 6.4M18 14.3c2 .8 3.2 2.9 3.2 5.7"/></symbol>
 <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 11 10 5 20 4c0 10-5 15-13 15zM5 19l8-8"/></symbol>
 <symbol id="i-recycle" viewBox="0 0 24 24"><path d="M7.5 10.5 10 6a2.3 2.3 0 0 1 4 0l1.2 2M16.6 6.6l-1.4 1.9-2.3-.4M18.2 12.6l1.6 2.9a2.3 2.3 0 0 1-2 3.5H15M17.2 21l-2.2-2 1.2-2M10 19H6.2a2.3 2.3 0 0 1-2-3.5l1.3-2.2M3.4 12.2l2.1 1.1.9-2.2"/></symbol>
+<symbol id="i-fb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M15.2 7.6h-1.6a2.6 2.6 0 0 0-2.6 2.6v11.2M8.6 13h6"/></symbol>
+<symbol id="i-id" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5 16.2c.6-1.6 2-2.4 3.5-2.4s2.9.8 3.5 2.4M14.5 10h4.5M14.5 13.5h3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></symbol>
 <symbol id="i-sensor" viewBox="0 0 24 24"><path d="M12 13v.5M8.5 9.5a5 5 0 0 1 7 0M5.5 6.5a9 9 0 0 1 13 0M9 21h6l-1-6h-4z"/></symbol>
 </defs></svg>
@@ -951,6 +985,7 @@ body{background-attachment:fixed}
        <div id="sortA" aria-live="polite"></div>
       </div>
       <p class="sm mut sortnote">Sorting at source is part of RA 9003 (Ecological Solid Waste Management Act). Ask your barangay about its composting area and MRF.</p>
+      <button class="fblink" data-act="fb"><svg class="i" aria-hidden="true"><use href="#i-fb"/></svg>Follow Hakot on Facebook for updates</button>
      </div>
      <div id="rtDonate" class="stack" hidden>
       <button class="btn sm donback" data-act="rTab" data-t="home" aria-label="Back to home">‹ Home</button>
@@ -970,7 +1005,57 @@ body{background-attachment:fixed}
       </div>
       <div id="donGo"></div>
       <div id="donRes" class="stack"></div>
+      <button class="fblink" data-act="fb"><svg class="i" aria-hidden="true"><use href="#i-fb"/></svg>Follow Hakot on Facebook for updates</button>
      </div>
+    </div>
+    <div class="scr gate" id="rGate" hidden>
+     <div class="gstep" data-g="phone">
+      <div class="card donhero"><h3><svg class="i"><use href="#i-home"/></svg>Welcome to Hakot</h3><p class="sm">Sign up once to see your pickup schedule, track the truck and send reports. Only verified residents of San Pedro can use the app.</p></div>
+      <div class="card">
+       <h3><svg class="i"><use href="#i-phone"/></svg>Your mobile number</h3>
+       <p class="sm mut">We send a 6-digit code by SMS to check that the number is yours.</p>
+       <label class="gfield"><span class="pre">+63</span><input id="suPhone" type="tel" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="9XX XXX XXXX" aria-label="Mobile number, 10 digits after +63" aria-describedby="suErrP"></label>
+       <p class="gerr" id="suErrP" aria-live="polite"></p>
+       <button class="btn pri wide" data-act="suSend">Send code</button>
+       <button class="btn sm gdemo" data-act="suDemoPhone">Demo: fill a sample number</button>
+      </div>
+      <ol class="stp gsteps" aria-label="Sign-up steps"><li class="on">Phone</li><li>Code</li><li>Barangay and ID</li><li>Review</li></ol>
+     </div>
+     <div class="gstep" data-g="otp" hidden>
+      <button class="btn sm donback" data-act="suBack" data-g="phone">‹ Change number</button>
+      <div class="gsms" role="status"><b>SMS · HAKOT</b><span>Your Hakot code is <b>123456</b>. Do not share it with anyone.</span><small>Simulated SMS</small></div>
+      <div class="card">
+       <h3>Enter the code</h3>
+       <p class="sm mut" id="suSentTo"></p>
+       <label class="gfield"><input id="suCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" aria-describedby="suErrO"></label>
+       <p class="gerr" id="suErrO" aria-live="polite"></p>
+       <button class="btn pri wide" data-act="suVerify">Verify</button>
+       <button class="btn sm gdemo" data-act="suDemoCode">Demo: fill the code</button>
+      </div>
+      <ol class="stp gsteps" aria-label="Sign-up steps"><li class="on">Phone</li><li class="on">Code</li><li>Barangay and ID</li><li>Review</li></ol>
+     </div>
+     <div class="gstep" data-g="id" hidden>
+      <div class="sentc"><svg class="i"><use href="#i-check"/></svg><div><b>Number verified</b><span id="suPhoneOk"></span></div></div>
+      <div class="card">
+       <h3>Your barangay</h3>
+       <label class="gfield"><select id="suBrgy" aria-label="Your barangay"></select></label>
+      </div>
+      <div class="card">
+       <h3 id="suIdH"><svg class="i"><use href="#i-id"/></svg>Proof that you live here</h3>
+       <div class="chips" role="group" aria-labelledby="suIdH" id="suIdType"><button data-act="suIdType" data-v="Barangay ID" aria-pressed="true">Barangay ID</button><button data-act="suIdType" data-v="PhilSys ID" aria-pressed="false">PhilSys ID</button></div>
+       <div id="suIdPrev"></div>
+       <button class="btn wide" data-act="suPhoto" id="suPhotoB"><svg class="i"><use href="#i-camera"/></svg>Take a photo of your ID</button>
+       <label class="gconsent"><input type="checkbox" id="suConsent"><span>I agree that my barangay and CENRO may check my ID to confirm I live here. The photo is deleted after review (Data Privacy Act of 2012).</span></label>
+       <p class="gerr" id="suErrI" aria-live="polite"></p>
+       <button class="btn pri wide" data-act="suSubmit">Send for review</button>
+      </div>
+      <ol class="stp gsteps" aria-label="Sign-up steps"><li class="on">Phone</li><li class="on">Code</li><li class="on">Barangay and ID</li><li>Review</li></ol>
+     </div>
+     <div class="gstep" data-g="wait" hidden>
+      <div id="suWait"></div>
+      <div id="suFb"></div>
+     </div>
+     <p class="sm mut gsim">Simulated sign-up: no SMS is sent and no ID leaves this page.</p>
     </div>
     <nav class="tabbar" id="rTabs">
      <button data-act="rTab" data-t="home" aria-pressed="true"><svg class="i"><use href="#i-home"/></svg>Home</button>
@@ -984,12 +1069,14 @@ body{background-attachment:fixed}
     <h2>What a <em>resident</em> sees</h2>
     <p>One household's phone. Everything here is driven by the same simulated city the driver and the dashboard use.</p>
     <ul>
+     <li><svg class="i"><use href="#i-id"/></svg><span>Sign-up first: a phone code, then a Barangay or PhilSys ID that barangay staff check (simulated).</span></li>
      <li><svg class="i"><use href="#i-truck"/></svg><span>Live truck position, stops away and an arrival estimate for today's pickup.</span></li>
      <li><svg class="i"><use href="#i-bin"/></svg><span>A one-tap "My bin is full" signal that lands on the barangay request map.</span></li>
      <li><svg class="i"><use href="#i-flag"/></svg><span>Missed-pickup reports that go to the priority queue, with status updates back.</span></li>
      <li><svg class="i"><use href="#i-star"/></svg><span>A rating after every pickup or skip, feeding the service evaluation panel.</span></li>
      <li><svg class="i"><use href="#i-camera"/></svg><span>Illegal dumping reports with photos and a map pin, tracked until the site is cleared.</span></li>
      <li><svg class="i"><use href="#i-leaf"/></svg><span>A "Sort at home" guide: the truck takes one mixed bag, so residents keep food scraps, recyclables and special waste out of it.</span></li>
+     <li><svg class="i"><use href="#i-fb"/></svg><span>A link to the Hakot Facebook page for announcements.</span></li>
      <li><svg class="i"><use href="#i-heart"/></svg><span>Donations shared equally by the drivers who serve the city (simulated payments).</span></li>
     </ul>
    </aside>
@@ -1120,6 +1207,7 @@ body{background-attachment:fixed}
      <button data-act="sec" data-s="rsg"><svg class="i"><use href="#i-swap"/></svg>Reassignment<span class="cnt" id="cRsg"></span></button>
      <button data-act="sec" data-s="emg"><svg class="i"><use href="#i-alert"/></svg>Emergencies<span class="cnt" id="cEmg"></span></button>
      <button data-act="sec" data-s="dump"><svg class="i"><use href="#i-camera"/></svg>Illegal dumping<span class="cnt" id="cDump"></span></button>
+     <button data-act="sec" data-s="ids"><svg class="i"><use href="#i-id"/></svg>ID review<span class="cnt" id="cIds"></span></button>
      <button data-act="sec" data-s="zones"><svg class="i"><use href="#i-cal"/></svg>Zones &amp; schedules</button>
      <button data-act="sec" data-s="eval"><svg class="i"><use href="#i-chart"/></svg>Service evaluation</button>
     </nav>
@@ -1157,6 +1245,10 @@ body{background-attachment:fixed}
       <div class="tiles" id="duTiles"></div>
       <div class="g2"><div class="stack"><div class="mapbox" id="mDump"><span class="attr">© OpenStreetMap contributors · simulated data</span></div><div class="legend"><span><i style="background:var(--bad)"></i>New</span><span><i style="background:var(--warn)"></i>Inspector or crew sent</span><span><i style="background:var(--ok)"></i>Cleared</span><span><i style="background:var(--hn)"></i>Closed</span></div></div><div class="stack" id="duList"></div></div>
      </section>
+     <section class="sec" data-sec="ids">
+      <div class="sh"><h2>Resident ID review</h2><p id="idP"></p></div>
+      <div class="pq" id="idList"></div>
+     </section>
      <section class="sec" data-sec="zones">
       <div class="sh"><h2>Zones and schedules</h2><p>Every barangay is split into zones of puroks. Each zone has its own pickup days and pickup window.</p></div>
       <div class="note">Zone frequency is still an open question, so everything here is editable. Changes save instantly, residents' calendars update right away, and routes are rebuilt from the next service day (use Presenter → Advance to next day).</div>
@@ -1179,6 +1271,7 @@ body{background-attachment:fixed}
     <li><svg class="i"><use href="#i-flag"/></svg><span>Missed-pickup reports in a priority queue; one tap sends a truck back.</span></li>
     <li><svg class="i"><use href="#i-swap"/></svg><span>Reassignment options when a truck's weight sensor says it is full.</span></li>
     <li><svg class="i"><use href="#i-alert"/></svg><span>SOS alerts, floods and road closures, with trucks rerouted around them.</span></li>
+    <li><svg class="i"><use href="#i-id"/></svg><span>An ID review queue: barangay staff approve new residents before they can use the app.</span></li>
     <li><svg class="i"><use href="#i-chart"/></svg><span>Service evaluation: system numbers next to resident ratings.</span></li>
    </ul>
   </aside>
@@ -1200,6 +1293,8 @@ body{background-attachment:fixed}
   <div>
    <h3>Trigger a moment</h3>
    <div class="acts">
+    <button class="btn sm" data-act="sc" data-k="verify"><svg class="i"><use href="#i-id"/></svg>Resident on screen: skip sign-up (verified)</button>
+    <button class="btn sm" data-act="sc" data-k="signout"><svg class="i"><use href="#i-id"/></svg>Resident on screen: sign out (show sign-up)</button>
     <button class="btn sm" data-act="sc" data-k="cluster"><svg class="i"><use href="#i-bin"/></svg>Bin-full cluster: 7 presses in Landayan Purok 2</button>
     <button class="btn sm" data-act="sc" data-k="press"><svg class="i"><use href="#i-bin"/></svg>Resident on screen presses "bin full"</button>
     <button class="btn sm" data-act="sc" data-k="skip"><svg class="i"><use href="#i-x"/></svg>Driver skips the resident's stop</button>
@@ -2224,8 +2319,73 @@ function renderDon(){
   <ul class="donsplit">${S.trucks.map(t=>`<li><span>${ic('truck')}${esc(t.driver)} <small>${t.id}</small></span><b>${peso(tot/drv.length)}</b></li>`).join('')}</ul><p class="sm mut">Simulated data.</p></div>`;
  hx('#donRes').innerHTML=r;
 }
+/* ================= sign-up gate (simulated) & Facebook link ================= */
+// Placeholder: put the real Hakot Facebook page address here, e.g. 'https://www.facebook.com/yourpage'.
+// While it is empty, the button shows a "coming soon" notice and the app stays fully offline.
+const FB_URL='';
+const DEMO_CODE='123456';
+const fbCard=()=>`<div class="card fbc"><h3>${ic('fb')}Follow Hakot on Facebook</h3><p class="sm mut">Get updates first: schedule changes, holiday pickups and cleanup drives.</p><button class="btn wide" data-act="fb">${ic('fb')}Open our Facebook page</button></div>`;
+const maskPh=d=>d?`+63 ${d[0]}•• ••• ${d.slice(-4)}`:'+63 (demo)';
+const fmtPh=d=>`+63 ${d.slice(0,3)} ${d.slice(3,6)} ${d.slice(6)}`;
+function suReset(){S.ui.su={g:'phone',phone:'',brgy:null,idType:'Barangay ID',photo:false,err:{}};['suPhone','suCode'].forEach(i=>$('#'+i).value='');$('#suConsent').checked=false}
+function ensureReg(hid){if(S.reg[hid]?.st!=='ok'){S.reg[hid]={st:'ok',id:'VR-'+S.idc.vr++,phone:'',brgy:H(hid).brgy,idType:'Barangay ID',t:S.t,day:S.day,auto:true};if(hid===S.ui.resHH)suReset()}}
+function idCard(type,brgy,h,cls=''){
+ const ph=type==='PhilSys ID',hd=ph?'#d6e4f5':'#bfe063';
+ return `<svg class="idimg ${cls}" viewBox="0 0 172 108" role="img" aria-label="Photo of a sample ${type} (simulated)"><rect x="1" y="1" width="170" height="106" rx="9" fill="#f6f8f1" stroke="#c9d6bf"/><path d="M1 10a9 9 0 0 1 9-9h152a9 9 0 0 1 9 9v12H1z" fill="${hd}"/><text x="10" y="15.5" font-size="9" font-weight="800" fill="#1d3a12">${ph?'PHILSYS ID':'BARANGAY ID'} · SAMPLE</text><rect x="10" y="30" width="38" height="46" rx="4" fill="#e1e7d8"/><circle cx="29" cy="46" r="9" fill="#b6c2aa"/><path d="M14 76c2-12 28-12 30 0z" fill="#b6c2aa"/><text x="56" y="38" font-size="8.5" font-weight="700" fill="#333">${esc(hn(h))}</text><text x="56" y="50" font-size="8" fill="#555">Brgy. ${esc(Bg(brgy).name)}, San Pedro</text><rect x="56" y="58" width="84" height="5" rx="2.5" fill="#d7ddcf"/><rect x="56" y="68" width="62" height="5" rx="2.5" fill="#d7ddcf"/><rect x="10" y="84" width="152" height="12" rx="3" fill="#e9ede3"/><text x="94" y="99" font-size="16" font-weight="800" fill="#b03a2e" fill-opacity=".38" text-anchor="middle" transform="rotate(-10 94 92)">SIMULATED</text></svg>`;
+}
+function renderGate(h){
+ const R=S.reg[h.id],ok=R?.st==='ok',u=S.ui.su;
+ $('#rGate').hidden=ok;$('#rScr').hidden=!ok;$('#rTabs').hidden=!ok;$('.res .ah').hidden=!ok;
+ if(ok)return true;
+ const g=R&&(R.st==='pending'||u.g!=='id')?'wait':u.g;
+ $$('#rGate .gstep').forEach(e=>e.hidden=e.dataset.g!==g);
+ $('#suErrP').textContent=u.err.P||'';$('#suErrO').textContent=u.err.O||'';$('#suErrI').textContent=u.err.I||'';
+ if(g==='otp')$('#suSentTo').textContent=`We sent a code to ${fmtPh(u.phone)}.`;
+ if(g==='id'){
+  $('#suPhoneOk').textContent=fmtPh(u.phone||'9175550123');
+  if(!$('#suBrgy').value)$('#suBrgy').value=h.brgy;
+  $$('#suIdType button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===u.idType));
+  hx('#suIdPrev').innerHTML=u.photo?`<div class="idprev">${idCard(u.idType,$('#suBrgy').value||h.brgy,h)}<span class="sm mut">${ic('check')}Photo ready. Sample image only.</span></div>`:'';
+  $('#suPhotoB').innerHTML=ic('camera')+(u.photo?'Retake photo':`Take a photo of your ${u.idType}`);
+ }
+ if(g==='wait'){
+  const B=Bg(R.brgy);
+  hx('#suWait').innerHTML=R.st==='pending'
+   ?`<div class="card donhero"><h3>${ic('clock')}Waiting for barangay review</h3><p class="sm">Barangay ${esc(B.name)} staff are checking your ${esc(R.idType)}. You can use Hakot as soon as they approve it, usually within 1 working day.</p>${stepper([['Phone verified',true],['ID sent',true],['Approved',false]])}<p class="sm mut" style="margin-top:8px">Request ${R.id} · sent ${fmtT(R.t)}</p></div>`
+   :`<div class="card" style="box-shadow:inset 4px 0 0 var(--bad)"><h3>${ic('alert')}We could not check your ID</h3><p class="sm">Barangay ${esc(B.name)}: ${esc(R.reason||'the photo is blurry or cut off')}. Please send a new photo.</p><button class="btn pri wide" data-act="suRetry" style="margin-top:8px">${ic('camera')}Send a new photo</button></div>`;
+  hx('#suFb').innerHTML=fbCard();
+ }
+ return false;
+}
+function submitReg(){
+ const h=H(S.ui.resHH),u=S.ui.su;u.err={};
+ if(!u.photo)u.err.I='Take a photo of your ID first.';
+ else if(!$('#suConsent').checked)u.err.I='Tick the box to agree to the ID check.';
+ if(u.err.I)return;
+ const brgy=$('#suBrgy').value||h.brgy;
+ S.reg[h.id]={st:'pending',id:'VR-'+S.idc.vr++,phone:u.phone||'9175550123',brgy,idType:u.idType,t:S.t,day:S.day};
+ u.g='wait';$('#suConsent').checked=false;
+ log(`New resident sign-up: ${hn(h)} sent a ${u.idType} for review`,'id',brgy);
+ toast(`New resident ID to review: ${hn(h)}`,'ids');
+}
+function reviewReg(hid,ok){
+ const R=S.reg[hid],h=H(hid);if(!R||R.st!=='pending')return;
+ R.rt=S.t;R.rday=S.day;
+ if(ok){R.st='ok';log(`Resident approved: ${hn(h)} (${R.idType}). ID photo deleted.`,'id',R.brgy);notifyRes(hid,'check','Welcome to Hakot!','Your ID was approved. Your pickup schedule and live truck tracking are ready.');if(hid===S.ui.resHH){suReset();S.ui.resTab='home'}}
+ else{R.st='rej';R.reason='the photo is blurry or cut off';log(`Clearer ID photo requested from ${hn(h)}`,'id',R.brgy);notifyRes(hid,'alert','ID not approved yet','Please send a clearer photo of your ID.');if(hid===S.ui.resHH){S.ui.su.g='wait';S.ui.su.photo=false}}
+}
+function seedReg(){
+ S.reg={};S.hh.forEach(h=>{S.reg[h.id]={st:'ok',id:'VR-'+S.idc.vr++,phone:'',brgy:h.brgy,idType:'Barangay ID',t:0,day:S.day-30,auto:true}});
+ delete S.reg[S.ui.resHH];S.ui.signHH=S.ui.resHH;
+ const bs=S.brgys.filter(b=>b.id!==H(S.ui.resHH).brgy).slice(0,3);
+ bs.forEach((b,i)=>{const h=S.hh.filter(x=>x.brgy===b.id).slice(-1)[0];if(h)S.reg[h.id]={st:'pending',id:'VR-'+S.idc.vr++,phone:`9${18+i*2}55501${40+i*7}`,brgy:b.id,idType:i%2?'PhilSys ID':'Barangay ID',t:S.t-[58,35,12][i],day:S.day}});
+ suReset();
+}
+
 function renderRes(){
  const h=H(S.ui.resHH),B=Bg(h.brgy),P=Pk(h.purok),Z=zoneOf(h);
+ $('#rPick').value=h.id;
+ if(!renderGate(h)){$('#capRes').textContent=`${hn(h)} · signing up`;$('#rBadge').textContent='';return}
  hx('#rWho').innerHTML=`<b>${esc(hn(h))}</b><span>${esc(addr(h))}, ${P.name}, ${esc(B.name)}</span>`;
  $('#capRes').textContent=`${hn(h)} · ${B.name}`;
  $('#rPick').value=h.id;
@@ -2276,6 +2436,7 @@ function renderRes(){
  }
  a+=`<button class="btn wide" data-act="rTab" data-t="report">${ic('camera')}Report illegal dumping</button>`;
  a+=`<button class="btn wide" data-act="rTab" data-t="sort">${ic('leaf')}How to sort at home</button>`;
+ a+=fbCard();
  a+=`<div class="card donc"><h3>${ic('heart')}Donate to Hakot today</h3><p class="sm mut">All donations go to the drivers who keep San Pedro clean.</p><button class="btn wide" data-act="rTab" data-t="donate">${ic('heart')}Donate</button></div>`;
  const reps=S.reps.filter(r=>r.hh===h.id&&r.day===S.day);
  for(const R of reps){
@@ -2402,10 +2563,10 @@ function renderDash(){
  $('#cEmg').textContent=oe.length||'';$('#cDump').textContent=dNew||'';
  hx('#dKpis').innerHTML=[[`${act} / ${trucksFor(f).length}`,'Trucks on route',0,'live'],[`${m.done} / ${m.sched}`,'Stops collected today',0,'svc'],[m.missed,'Missed today',m.missed>0,'svc'],[m.open,'Priority reports open',m.open>0,'pq'],[dOpen,`Illegal dumping open${dNew?` · ${dNew} new`:''}`,dNew>0,'dump'],[m.press,'Bin-full presses today',0,'req']]
   .map(([v,l,a,sec])=>`<button class="kpi ${a?'alert':''}" data-act="sec" data-s="${sec}" aria-label="${esc(l)}: ${esc(v)}. Open section"><b>${v}</b><span>${esc(l)}</span></button>`).join('');
- $('#cPq').textContent=m.open||'';$('#cRsg').textContent=openD||'';
+ $('#cPq').textContent=m.open||'';$('#cIds').textContent=Object.values(S.reg).filter(R=>R.st==='pending'&&(S.ui.filter==='all'||R.brgy===S.ui.filter)).length||'';$('#cRsg').textContent=openD||'';
  $$('#dNav button').forEach(b=>{const on=b.dataset.s===S.ui.sec;b.setAttribute('aria-pressed',on);if(on&&S.ui.lastSec!==S.ui.sec){S.ui.lastSec=S.ui.sec;navScrollB=b}}); // scrolled in renderAll, after all writes
  $$('.sec').forEach(s=>s.classList.toggle('on',s.dataset.sec===S.ui.sec));
- ({live:dLive,req:dReq,svc:dSvc,pq:dPq,rsg:dRsg,emg:dEmgSec,dump:dDumpSec,zones:dZones,eval:dEval})[S.ui.sec]();
+ ({live:dLive,req:dReq,svc:dSvc,pq:dPq,rsg:dRsg,emg:dEmgSec,dump:dDumpSec,ids:dIds,zones:dZones,eval:dEval})[S.ui.sec]();
 }
 function truckCard(tr){
  const p=tr.load/tr.cap,col=p>=.9?'bad':p>=.8?'warn':'ok',sv=servingB(tr),left=pend(tr).length;
@@ -2477,6 +2638,19 @@ function dSvc(){
   }
   hx('#svWeek').innerHTML=`<div class="tbl"><div class="wk" style="min-width:560px">${g}</div></div><div class="legend"><span><i style="background:color-mix(in srgb,var(--ok) 40%,transparent)"></i>✓ Collected</span><span><i style="background:color-mix(in srgb,var(--warn) 40%,transparent)"></i>… Pending</span><span><i style="background:color-mix(in srgb,var(--bad) 40%,transparent)"></i>✕ Missed at least one stop</span><span>Future days show scheduled pickups</span></div>`;
  }
+}
+function dIds(){
+ const f=S.ui.filter,L=Object.entries(S.reg).filter(([,R])=>!R.auto&&(R.st!=='ok'||R.rday===S.day)&&(f==='all'||R.brgy===f));
+ const ord={pending:0,rej:1,ok:2};L.sort((a,b)=>ord[a[1].st]-ord[b[1].st]||a[1].t-b[1].t);
+ $('#idP').textContent=`New resident sign-ups${f==='all'?' across the city':' in '+Bg(f).name}. Barangay staff compare the ID with their list of residents, then approve or ask for a clearer photo. ID photos are deleted once reviewed (Data Privacy Act of 2012). Simulated data.`;
+ if(!L.length){hx('#idList').innerHTML='<p class="empty">No sign-ups waiting. New residents appear here after they send their ID.</p>';return}
+ hx('#idList').innerHTML=L.map(([hid,R])=>{
+  const h=H(hid),pen=R.st==='pending';
+  const tag={pending:'<span class="tag bad">Waiting</span>',rej:'<span class="tag warn">Clearer photo requested</span>',ok:`<span class="tag ok">${ic('check')}Approved</span>`}[R.st];
+  return `<div class="pqi ${pen?'pending':''}"><div class="row"><h4>${R.id} · ${esc(hn(h))}</h4>${tag}<span class="sp"></span><span class="sm mut">${pen?`waiting <b data-ago="${R.t}">${fmtD(S.t-R.t)}</b>`:`reviewed ${fmtT(R.rt)}`}</span></div>
+   <div class="idrow">${pen?idCard(R.idType,R.brgy,h):''}<div class="sm idfacts"><span>Barangay <b>${esc(Bg(R.brgy).name)}</b>${R.brgy!==h.brgy?' <span class="tag warn">not the address on file</span>':''}</span><span>${ic('phone')}${maskPh(R.phone)} · code verified</span><span>${ic('id')}${esc(R.idType)} · consent given</span>${pen?'':'<span class="mut">ID photo deleted after review</span>'}</div></div>
+   ${pen?`<div class="row"><button class="btn sm pri" data-act="idOk" data-h="${hid}">${ic('check')}Approve resident</button><button class="btn sm" data-act="idNo" data-h="${hid}">${ic('x')}Ask for a clearer photo</button></div>`:''}</div>`;
+ }).join('');
 }
 function dPq(){
  const f=S.ui.filter,l=S.reps.filter(r=>r.day===S.day&&(f==='all'||r.brgy===f));
@@ -2661,6 +2835,7 @@ function dfSend(c){
 /* ================= presenter ================= */
 const STEPS=[
  ['Three apps, one live system','Demo view, press play',()=>{setView('demo');if(!S.running)togglePlay()}],
+ ['Resident signs up','Phone code, then a Barangay or PhilSys ID; approve it in ID review',()=>{S.ui.resHH=S.ui.signHH;delete S.reg[S.ui.resHH];suReset();S.ui.resTab='home';S.ui.sec='ids';setView('demo')}],
  ['Resident: the truck is coming','Live ETA and map',()=>{scenario('follow');setView('resident');S.ui.resTab='home'}],
  ['Driver: collect and weigh','Tap Collected; the sensor reading climbs',()=>{setView('driver');S.ui.drvTab='route';S.ui.navOpen=false;const tr=T(S.ui.drvTruck);if(!S.set.manual){S.set.manual=true;$('#setManual').checked=true;S.ui.manualByStep=true}let g=0;while(!busy(tr)&&nextStop(tr)&&!['holding','emergency','done','toMRF','unloading'].includes(tr.status)&&g++<4000)step(.05)}],
  ['Bin-full presses cluster','Dashboard request map',()=>{scenario('cluster');S.ui.sec='req';setView('demo')}],
@@ -2674,8 +2849,8 @@ const STEPS=[
 ];
 function runStep(i){
  i=Math.max(0,Math.min(STEPS.length-1,i));
- if(S.ui.manualByStep&&i!==2){S.set.manual=false;$('#setManual').checked=false;S.ui.manualByStep=false}
- S.ui.steps[i]=true;S.ui.stepCur=i;S.ui.hudOff=false;STEPS[i][2]();togglePres(false);bump();
+ if(S.ui.manualByStep&&i!==3){S.set.manual=false;$('#setManual').checked=false;S.ui.manualByStep=false}
+ S.ui.steps[i]=true;S.ui.stepCur=i;S.ui.hudOff=false;STEPS[i][2]();if(i!==1)ensureReg(S.ui.resHH);togglePres(false);bump();
 }
 function renderPres(){
  const cur=S.ui.stepCur,hud=$('#hud');hud.hidden=cur==null||S.ui.hudOff;document.documentElement.toggleAttribute('data-hud',!hud.hidden);
@@ -2701,6 +2876,9 @@ function scenario(k){
  if(k==='flood'){if(tr.status==='emergency'){toast(`${tr.id} is stopped for an emergency. Pick another truck in the driver app.`,'emg');return}if(!closeAhead(tr,'Flooded',true))toast('No road ahead of this truck to close.','emg')}
  if(k==='dumpForm'){const h=H(S.ui.resHH),F=S.ui.df.res=newDF();let n=h.node;withSeed(99+S.dump.length,()=>{for(let i=0;i<4;i++){const es=ADJ[n];const e=C.edges[es[Math.floor(rnd()*es.length)]];n=e[0]===n?e[1]:e[0]}});F.node=n;F.center=[h.x,h.y];F.photos=[{s:0}];F.kind=DKIND[0];F.size='Medium';$('#dfLm-R').value='Vacant lot beside the creek';S.ui.resTab='report';$('#rScr').scrollTop=0}
  if(k==='day')nextDay();
+ if(k==='verify')ensureReg(S.ui.resHH);
+ if(k==='signout'){delete S.reg[S.ui.resHH];suReset()}
+ if(['press','skip','report','follow','dumpForm'].includes(k))ensureReg(S.ui.resHH);
  bump();
 }
 function nextDay(){
@@ -2726,6 +2904,20 @@ function togglePlay(){S.running=!S.running;S.ui.played=true;$('#play').classList
 const ACT={
  donAmt:d=>{S.don.amt=+d.n;S.don.other='';$('#donOther').value=''},
  donGo:()=>{const amt=donAmt(),h=H(S.ui.resHH);if(!amt)return;const x={hh:h.id,amt,pay:S.don.pay,t:S.t,day:S.day};S.don.list.push(x);S.don.last=x;requestAnimationFrame(()=>$('#donRes').scrollIntoView({block:'nearest'}));notifyRes(h.id,'heart','Donation received',`Thank you for your ${peso(amt)} donation. It is shared equally among all garbage truck drivers.`)},
+ fb:()=>{if(FB_URL)window.open(FB_URL,'_blank','noopener');else showPush('Res','fb','Facebook page coming soon','This is a placeholder. The real Hakot page will open here.')},
+ suDemoPhone:()=>{$('#suPhone').value='917 555 0123';S.ui.su.err={}},
+ suSend:()=>{const u=S.ui.su;let d=$('#suPhone').value.replace(/\D/g,'');if(/^63\d{10}$/.test(d))d=d.slice(2);if(/^0\d{10}$/.test(d))d=d.slice(1);
+  if(!/^9\d{9}$/.test(d)){u.err={P:'Enter 10 digits starting with 9, for example 917 555 0123.'};return}
+  u.phone=d;u.g='otp';u.err={};$('#suCode').value='';requestAnimationFrame(()=>$('#suCode').focus())},
+ suDemoCode:()=>{$('#suCode').value=DEMO_CODE;S.ui.su.err={}},
+ suVerify:()=>{const u=S.ui.su;if($('#suCode').value.replace(/\D/g,'')!==DEMO_CODE){u.err={O:'That code is not right. Check the SMS and try again.'};return}u.g='id';u.err={};$('#suBrgy').value=H(S.ui.resHH).brgy},
+ suBack:d=>{S.ui.su.g=d.g;S.ui.su.err={}},
+ suIdType:d=>{S.ui.su.idType=d.v},
+ suPhoto:()=>{S.ui.su.photo=true;S.ui.su.err={}},
+ suSubmit:()=>submitReg(),
+ suRetry:()=>{S.ui.su.g='id';S.ui.su.photo=false;S.ui.su.err={}},
+ idOk:d=>reviewReg(d.h,true),
+ idNo:d=>reviewReg(d.h,false),
  sortQ:d=>{S.ui.sortQ=S.ui.sortQ===+d.n?0:+d.n},
  rTab:d=>{S.ui.resTab=d.t;if(d.t==='donate'||d.t==='sort')$('#rScr').scrollTop=0;if(d.t==='inbox')S.ui.rUnread=0},
  dTab:d=>{S.ui.drvTab=d.t;if(d.t==='log')S.ui.dUnread=0},
@@ -2810,13 +3002,15 @@ $('#presBtn').onclick=()=>togglePres($('#pres').hidden);
 $('#play').onclick=togglePlay;
 $('#speed').onchange=e=>{S.speed=+e.target.value};
 $('#views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
-$('#rPick').onchange=e=>{S.ui.resHH=e.target.value;S.ui.df.res=newDF();S.ui.rate={stars:0,tags:[]};S.ui.rUnread=0;bump()};
+$('#rPick').onchange=e=>{S.ui.resHH=e.target.value;suReset();S.ui.df.res=newDF();S.ui.rate={stars:0,tags:[]};S.ui.rUnread=0;bump()};
 $('#dPick').onchange=e=>{S.ui.drvTruck=e.target.value;S.ui.navView='follow';S.ui.df.drv=newDF();S.ui.dUnread=0;bump()};
 $('#dFilter').onchange=e=>{S.ui.filter=e.target.value;S.ui.sel=null;bump()};
 $('#setAuto').onchange=e=>{S.set.auto=e.target.checked;if(S.set.auto)S.decs.filter(d=>d.status==='open').forEach(d=>applyDecision(d,decOptions(T(d.truck)).rec,true));bump()};
 $('#setManual').onchange=e=>{S.set.manual=e.target.checked;bump()};
 $('#donOther').oninput=e=>{S.don.other=e.target.value;S.don.amt=e.target.value?0:S.don.amt;renderDon()};
 $('#setRandom').onchange=e=>{S.set.random=e.target.checked};
+[['suPhone','suSend'],['suCode','suVerify']].forEach(([i,a])=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT[a]({});bump()}}));
+$('#suBrgy').onchange=()=>bump();
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){togglePres(false);return}
  if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -2835,7 +3029,7 @@ function init(){
  if(S.ui.manualByStep)$('#setManual').checked=false;
  SEED=26121;
  Object.assign(S,{t:410,day:3,wk:0,running:false,speed:+$('#speed').value||.25,ver:1,drawn:0,zver:1,sn:0,advanced:false,
-  trucks:TRK.map(t=>({...t})),past:[],press:[],reps:[],decs:[],rates:[],log:[],emg:[],closures:[],dump:[],idc:{em:502,rc:701,id:801},inbox:{},dinbox:{},later:[],silent:true,
+  trucks:TRK.map(t=>({...t})),past:[],press:[],reps:[],decs:[],rates:[],log:[],emg:[],closures:[],dump:[],idc:{em:502,rc:701,id:801,vr:301},inbox:{},dinbox:{},later:[],silent:true,
   set:{auto:$('#setAuto').checked,manual:$('#setManual').checked,random:$('#setRandom').checked}});
  Object.assign(S.ui,{drvTruck:'HK-01',sel:null,rate:{stars:0,tags:[]},rUnread:0,dUnread:0,steps:{},df:{res:newDF(),drv:newDF()},cpick:null,dSel:null,duP:'open',roadEdges:null,navOpen:false,navView:'follow',stepCur:null,hudOff:false,manualByStep:false});
  CLOSED.clear();RC.clear();
@@ -2845,12 +3039,14 @@ function init(){
  S.ui.resHH='H1';
  while(S.t<START)step(.05);
  const ps=pend(T('HK-01'));S.ui.resHH=(ps[5]||ps[ps.length-1]||{hh:'H1'}).hh;
+ seedReg();
  {const h0=H(S.ui.resHH);S.press=S.press.filter(p=>!(p.hh===h0.id&&p.day===S.day));h0.binFull=false;stopsOf(h0.id).forEach(s=>{s.binFull=false})}
  S.silent=false;zDrawn='';
  if(S.running)togglePlay();else{$('#play').innerHTML=ic('play','f')}
  $('#play').classList.add('hint');
  $('#rPick').innerHTML=S.brgys.map(b=>`<optgroup label="${esc(b.name)}">${S.hh.filter(h=>h.brgy===b.id).map(h=>`<option value="${h.id}">${h.code} · ${esc(h.stn)}</option>`).join('')}</optgroup>`).join('');
  $('#dPick').innerHTML=S.trucks.map(t=>`<option value="${t.id}">${t.id} · ${esc(t.driver)}</option>`).join('');
+ $('#suBrgy').innerHTML=S.brgys.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');$('#suBrgy').value='';
  $('#dFilter').innerHTML=`<option value="all">All barangays (CENRO)</option>`+S.brgys.map(b=>`<option value="${b.id}">Barangay ${esc(b.name)}</option>`).join('');
  $('#toasts').innerHTML='';['dSheet','sosSheet','roadSheet','dfSheet','repSheet'].forEach(id=>$('#'+id).hidden=true);
  ['R','D'].forEach(X=>{$('#dfLm-'+X).value='';$('#dfNote-'+X).value=''});
