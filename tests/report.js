@@ -45,6 +45,16 @@ const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-act=wkCS
 const csv=require('fs').readFileSync(await dl.path(),'utf8');
 ok(/Missed pickups/.test(csv)&&/Reason missed/.test(csv)&&csv.includes(msg),'CSV has the numbers and comments ('+dl.suggestedFilename()+')');
 
+// 2b. per truck and driver
+ok(await p.$$eval('#wkBody .lnk[data-act=wkT]',e=>e.length)===5,'by-driver table lists 5 trucks');
+await p.selectOption('#wkTruck','HK-01');await p.waitForTimeout(400);
+ok((await p.textContent('#wkH')).includes('HK-01')&&(await p.textContent('#wkP')).includes('Ramon'),'report filtered to one driver');
+const one=await p.evaluate(()=>{const S=__t.S;return S.rates.filter(r=>r.truck==='HK-01').length});
+ok((await p.textContent('#wkBody')).includes(`(${one} ratings)`),'ratings counted for that truck only ('+one+')');
+await p.$eval('#wkSec',e=>e.scrollIntoView());await p.locator('#dMain').screenshot({path:SP+'rp6-driver.png'});
+await p.click('#wkBody .lnk[data-t=all]');await p.waitForTimeout(300);
+ok(await p.$eval('#wkTruck',e=>e.value)==='all','tap the truck again to show all');
+
 // 3. barangay officials request a pickup
 ok(!(await vis('#dReqBtn')),'no Request pickup in the CENRO view');
 await p.selectOption('#dFilter','lg');await p.waitForTimeout(300);

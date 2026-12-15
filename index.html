@@ -882,6 +882,10 @@ body{background-attachment:fixed}
 .brq{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;box-shadow:inset 4px 0 0 var(--brand)}
 .tag.brg{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
 .wkx{gap:8px}
+.wkts{display:flex;gap:6px;align-items:center;font-weight:650;color:var(--mut)}
+.wkts select{font:inherit;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:36px;background:var(--bg)}
+.lnk{border:0;background:none;padding:4px 0;font:inherit;color:var(--brandInk);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lnk b{color:inherit}
 .tiles.wkt{grid-template-columns:repeat(3,minmax(0,1fr))}
 .tile b small{font-size:.55em;color:var(--mut);font-weight:600}
 @container (max-width:699px){.tiles.wkt{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -908,7 +912,7 @@ body{background-attachment:fixed}
  body.printwk *{visibility:hidden!important}
  body.printwk #wkSec,body.printwk #wkSec *{visibility:visible!important}
  body.printwk #wkSec{position:absolute;left:0;top:0;width:100%;display:block!important}
- body.printwk .wkx{display:none!important}
+ body.printwk .wkx button{display:none!important}
 }
 
 </style>
@@ -1299,7 +1303,7 @@ body{background-attachment:fixed}
       <div id="evBody" class="stack"></div>
      </section>
      <section class="sec" data-sec="wk" id="wkSec">
-      <div class="sh"><h2 id="wkH">Weekly report</h2><div class="row wkx"><button class="btn sm" data-act="wkPrint"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Print or save as PDF</button><button class="btn sm" data-act="wkCSV"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Download spreadsheet (CSV)</button></div><p id="wkP"></p></div>
+      <div class="sh"><h2 id="wkH">Weekly report</h2><div class="row wkx"><label class="sm wkts">Truck <select id="wkTruck" aria-label="Show the report for one truck and driver"></select></label><button class="btn sm" data-act="wkPrint"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Print or save as PDF</button><button class="btn sm" data-act="wkCSV"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Download spreadsheet (CSV)</button></div><p id="wkP"></p></div>
       <p class="sm mut wkSim">Simulated data</p>
       <div id="wkBody" class="stack"></div>
      </section>
@@ -2834,21 +2838,26 @@ let DLS=null;try{window.claude?.use?.('downloads')?.then(d=>{DLS=d}).catch(()=>{
 const wkStart=w=>new Date(2026,11,7+7*w);
 const wkLabel=w=>{const a=wkStart(w),b=new Date(a);b.setDate(a.getDate()+6);const m=x=>x.toLocaleDateString('en-US',{month:'short'});return `${m(a)} ${a.getDate()}–${m(b)===m(a)?'':m(b)+' '}${b.getDate()}`};
 /* One week's numbers for a barangay (or all). Uses the live simulation for the current week. */
-function weekData(f){
- const inB=x=>f==='all'||x.brgy===f;
- const recs=[...S.past,...allToday()].filter(s=>!s.priority&&inB(s));
+function weekData(f,tk='all'){
+ const inB=x=>f==='all'||x.brgy===f,inT=x=>tk==='all'||x.truck===tk||x.truckWas===tk,ok=x=>inB(x)&&inT(x);
+ const recs=[...S.past,...allToday()].filter(s=>!s.priority&&ok(s));
  const isMiss=s=>s.status==='skipped'||(s.status==='pending'&&s.day===S.day&&S.t>winEnd(s));
  const miss=recs.filter(isMiss),byDay=[0,1,2,3,4,5,6].map(d=>d>S.day?null:miss.filter(s=>s.day===d).length);
  const reasons=Object.fromEntries(MISSR.map(r=>[r,0]));
  for(const s of miss){const r=s.status==='pending'?'Not reached in pickup window':(s.reason||'Not reached in pickup window');reasons[r]=(reasons[r]||0)+1}
- const rts=S.rates.filter(inB),dist=[1,2,3,4,5].map(n=>rts.filter(r=>r.stars===n).length);
+ const rts=S.rates.filter(ok),dist=[1,2,3,4,5].map(n=>rts.filter(r=>r.stars===n).length);
  const tags={};for(const r of rts)for(const t of r.tags)tags[t]=(tags[t]||0)+1;
- const m=metrics(f,'week');
+ const done=recs.filter(s=>s.status==='done'),reps=S.reps.filter(ok),res=reps.filter(r=>r.status==='resolved');
+ const m={sched:recs.length,done:done.length,pending:recs.filter(s=>s.status==='pending'&&!isMiss(s)).length,
+  on:(done.length+miss.length)?done.filter(s=>s.t<=winEnd(s)).length/(done.length+miss.length):null,
+  resp:res.length?sum(res,r=>r.rt)/res.length:null,kgs:sum(done,s=>s.w||0)};
  return {m,byDay,miss:miss.length,reasons,dist,nRate:rts.length,avg:rts.length?sum(rts,r=>r.stars)/rts.length:null,tags,
   notes:rts.filter(r=>r.note).sort((a,b)=>a.stars-b.stars||b.day-a.day||b.t-a.t),
-  brq:S.reps.filter(r=>r.kind==='brgy'&&inB(r)).length,resRep:S.reps.filter(r=>r.kind!=='brgy'&&inB(r)).length,
-  emg:S.emg.filter(inB).length,dump:S.dump.filter(inB).length};
+  brgys:[...new Set(recs.map(s=>s.brgy))],
+  brq:S.reps.filter(r=>r.kind==='brgy'&&ok(r)).length,resRep:S.reps.filter(r=>r.kind!=='brgy'&&ok(r)).length,
+  emg:S.emg.filter(ok).length,dump:tk==='all'?S.dump.filter(inB).length:0};
 }
+const topReason=x=>{const t=Object.entries(x.reasons).sort((p,q)=>q[1]-p[1])[0];return t&&t[1]?t[0]:''};
 /* Three earlier weeks, made up (seeded), so the LGU can see a month. */
 function seedWeekHist(){
  S.wkHist=withSeed(4242,()=>[3,2,1].map(k=>{
@@ -2862,8 +2871,8 @@ function seedWeekHist(){
   return {w:-k,rows};
  }));
 }
-function weekRow(rows,f){
- const L=f==='all'?Object.values(rows):[rows[f]].filter(Boolean),nR=sum(L,r=>r.nRate);
+function weekRow(rows,f,tk='all'){
+ const L=Object.entries(rows).filter(([b])=>(f==='all'||b===f)&&(tk==='all'||ownerTruck('mix',b)?.id===tk)).map(x=>x[1]),nR=sum(L,r=>r.nRate);
  const reasons={};for(const r of L)for(const k in r.reasons)reasons[k]=(reasons[k]||0)+r.reasons[k];
  return {sched:sum(L,r=>r.sched),done:sum(L,r=>r.done),missed:sum(L,r=>r.missed),nRate:nR,avg:nR?sum(L,r=>r.avg*r.nRate)/nR:null,reasons,brq:sum(L,r=>r.brq||0)};
 }
@@ -2874,9 +2883,10 @@ function archiveWeek(){
 }
 const hbar=(label,v,max,cls='',tip)=>`<div class="hb" title="${esc(tip||label+': '+v)}"><span class="hbl">${label}</span><span class="hbt"><i class="${cls}" style="width:${max?Math.max(v?2:0,v/max*100):0}%"></i></span><b class="num">${v}</b></div>`;
 function dWeek(){
- const f=S.ui.filter,B=f==='all'?null:Bg(f),d=weekData(f),m=d.m;
- $('#wkH').textContent=`Weekly report${B?' · '+B.name:''}`;
- $('#wkP').textContent=`Week of ${wkLabel(S.wk||0)}, ${S.day<6?'so far (Mon to '+DAYS[S.day]+')':'full week'} · ${B?'Barangay '+B.name:'all 6 featured barangays'}. Print it or download the numbers to build CENRO's monthly report.`;
+ const f=S.ui.filter,B=f==='all'?null:Bg(f),tk=S.ui.wkT||'all',TK=tk==='all'?null:T(tk),d=weekData(f,tk),m=d.m;
+ $('#wkH').textContent=`Weekly report${B?' · '+B.name:''}${TK?' · '+TK.id:''}`;
+ $('#wkTruck').value=tk;
+ $('#wkP').textContent=`Week of ${wkLabel(S.wk||0)}, ${S.day<6?'so far (Mon to '+DAYS[S.day]+')':'full week'} · ${B?'Barangay '+B.name:'all 6 featured barangays'}${TK?` · truck ${TK.id}, driver ${TK.driver}`:''}. Print it or download the numbers to build CENRO's monthly report.`;
  let s=`<div class="tiles wkt">
   <div class="tile"><b style="color:var(--bad)">${d.miss}</b><span>Missed pickups (skipped or not reached)</span></div>
   <div class="tile"><b>${m.done}<small>/${m.sched}</small></b><span>Stops collected${m.pending?` (${m.pending} still on today's routes)`:''}</span></div>
@@ -2895,35 +2905,40 @@ function dWeek(){
   <div class="card"><h3>What residents said</h3>${d.notes.slice(0,5).map(r=>`<div class="wkq"><div class="row">${stars(r.stars)}<span class="sm mut">${esc(hn(H(r.hh)))} · ${esc(Bg(r.brgy).name)} · ${DAYS[r.day]}</span></div><p class="sm rnote">"${esc(r.note)}"</p></div>`).join('')||'<p class="empty">No written comments yet this week.</p>'}${d.notes.length>5?`<p class="sm mut">${d.notes.length-5} more in Service evaluation.</p>`:''}</div></div>`;
  // what to mobilize: biggest reasons first, with the barangay where it happens most
  const acts=rs.filter(r=>r[1]>0).slice(0,3).map(([r,v])=>{
-  const top=f==='all'?S.brgys.map(b=>[b,weekData(b.id).reasons[r]||0]).sort((a,b)=>b[1]-a[1])[0]:null;
+  const top=f==='all'?S.brgys.map(b=>[b,weekData(b.id,tk).reasons[r]||0]).sort((a,b)=>b[1]-a[1])[0]:null;
   return `<li><b>${esc(r)}</b> · ${v} missed${top&&top[1]?`, most in ${esc(top[0].name)} (${top[1]})`:''}<br><span class="sm">${esc(MOBIL[r]||'Review with the barangay and crew')}</span></li>`});
  if(d.emg)acts.push(`<li><b>Truck emergencies</b> · ${d.emg} this week<br><span class="sm">Schedule a maintenance check for the trucks involved</span></li>`);
  if(d.dump)acts.push(`<li><b>Illegal dumping</b> · ${d.dump} reports<br><span class="sm">Send cleanup crews and post no-dumping signs at repeat spots</span></li>`);
- if(f==='all'){const low=S.brgys.map(b=>({b,a:weekData(b.id).avg})).filter(x=>x.a!=null).sort((a,b)=>a.a-b.a)[0];if(low&&low.a<3.8)acts.push(`<li><b>Low resident rating in ${esc(low.b.name)}</b> · ${low.a.toFixed(1)}★<br><span class="sm">Meet the crew and barangay officials; read the residents' comments together</span></li>`)}
+ if(f==='all'&&!TK){const low=S.brgys.map(b=>({b,a:weekData(b.id).avg})).filter(x=>x.a!=null).sort((a,b)=>a.a-b.a)[0];if(low&&low.a<3.8)acts.push(`<li><b>Low resident rating in ${esc(low.b.name)}</b> · ${low.a.toFixed(1)}★<br><span class="sm">Meet the crew and barangay officials; read the residents' comments together</span></li>`)}
+ if(!TK){const lowT=S.trucks.map(t=>({t,x:weekData(f,t.id)})).filter(o=>o.x.avg!=null&&o.x.nRate>=2).sort((a,b)=>a.x.avg-b.x.avg)[0];if(lowT&&lowT.x.avg<3.6)acts.push(`<li><b>Lowest-rated crew: ${lowT.t.id}, ${esc(lowT.t.driver)}</b> · ${lowT.x.avg.toFixed(1)}★, ${lowT.x.miss} missed<br><span class="sm">Ride along or coach the crew; check the route length and the skip reasons</span></li>`)}
  s+=`<div class="card wkm"><h3>${ic('flag')}What to mobilize next week</h3>${acts.length?`<ol class="stack">${acts.join('')}</ol>`:'<p class="empty">Nothing stands out this week.</p>'}<p class="sm mut">Suggestions from the numbers above. CENRO and the barangays decide.</p></div>`;
- if(f==='all'){
+ {const rows=S.trucks.map(t=>({t,d:weekData(f,t.id)})).filter(r=>r.d.m.sched||r.d.nRate);
+  s+=`<div class="card"><h3>By truck and driver</h3><div class="tbl"><table><thead><tr><th>Truck · driver</th><th>Barangays</th><th class="n">Collected</th><th class="n">Missed</th><th>Main reason</th><th class="n">On-time</th><th class="n">Rating</th><th class="n">Comments</th></tr></thead><tbody>
+   ${rows.map(({t,d:x})=>`<tr class="${t.id===tk?'hl':''}"><td><button class="lnk" data-act="wkT" data-t="${t.id===tk?'all':t.id}" aria-pressed="${t.id===tk}" title="${t.id===tk?'Show all trucks':'Show only this truck'}"><b>${t.id}</b> · ${esc(t.driver)}</button></td><td class="sm">${x.brgys.map(b=>esc(Bg(b).name)).join(', ')}</td><td class="n">${x.m.done}/${x.m.sched}</td><td class="n" ${x.miss?'style="color:var(--bad)"':''}>${x.miss}</td><td class="sm">${esc(topReason(x))||'<span class="mut">–</span>'}</td><td class="n">${x.m.on==null?'–':pc(x.m.on)}</td><td class="n">${x.avg==null?'–':x.avg.toFixed(1)+'★'} <span class="mut sm">(${x.nRate})</span></td><td class="n">${x.notes.length}</td></tr>`).join('')||'<tr><td colspan="8" class="mut">No trucks served this area this week.</td></tr>'}</tbody></table></div><p class="sm mut" style="margin-top:6px">Tap a truck to see the whole report for that driver only.</p></div>`;}
+ if(f==='all'&&!TK){
   const rows=S.brgys.map(b=>({b,d:weekData(b.id)}));
   s+=`<div class="card"><h3>By barangay</h3><div class="tbl"><table><thead><tr><th>Barangay</th><th class="n">Collected</th><th class="n">Missed</th><th>Main reason</th><th class="n">Rating</th><th class="n">Brgy requests</th></tr></thead><tbody>
    ${rows.map(({b,d:x})=>{const top=Object.entries(x.reasons).sort((p,q)=>q[1]-p[1])[0];return `<tr><td><b>${esc(b.name)}</b></td><td class="n">${x.m.done}/${x.m.sched}</td><td class="n" ${x.miss?'style="color:var(--bad)"':''}>${x.miss}</td><td class="sm">${top&&top[1]?esc(top[0]):'<span class="mut">–</span>'}</td><td class="n">${x.avg==null?'–':x.avg.toFixed(1)+'★'} <span class="mut sm">(${x.nRate})</span></td><td class="n">${x.brq}</td></tr>`}).join('')}</tbody></table></div></div>`;
  }
  // the month: three earlier weeks (simulated) + this week
- const cur={sched:m.sched,done:m.done,missed:d.miss,avg:d.avg,nRate:d.nRate,brq:d.brq},wks=[...S.wkHist.map(W=>({w:W.w,...weekRow(W.rows,f)})),{w:S.wk||0,...cur,now:true}];
+ const cur={sched:m.sched,done:m.done,missed:d.miss,avg:d.avg,nRate:d.nRate,brq:d.brq},wks=[...S.wkHist.map(W=>({w:W.w,...weekRow(W.rows,f,tk)})),{w:S.wk||0,...cur,now:true}];
  const tot={sched:sum(wks,x=>x.sched),done:sum(wks,x=>x.done),missed:sum(wks,x=>x.missed),nRate:sum(wks,x=>x.nRate),brq:sum(wks,x=>x.brq)};
  tot.avg=tot.nRate?sum(wks,x=>(x.avg||0)*x.nRate)/tot.nRate:null;
  s+=`<div class="card"><h3>Last 4 weeks, for the monthly report</h3><div class="tbl"><table><thead><tr><th>Week</th><th class="n">Collected</th><th class="n">Missed</th><th class="n">Missed rate</th><th class="n">Rating</th><th class="n">Brgy requests</th></tr></thead><tbody>
   ${wks.map(x=>`<tr class="${x.now?'hl':''}"><td>${wkLabel(x.w)}${x.now?' <span class="tag">this week</span>':''}</td><td class="n">${x.done}/${x.sched}</td><td class="n">${x.missed}</td><td class="n">${x.sched?pc(x.missed/x.sched):'–'}</td><td class="n">${x.avg==null?'–':x.avg.toFixed(1)+'★'}</td><td class="n">${x.brq}</td></tr>`).join('')}
   <tr class="tot"><td><b>4-week total</b></td><td class="n"><b>${tot.done}/${tot.sched}</b></td><td class="n"><b>${tot.missed}</b></td><td class="n"><b>${tot.sched?pc(tot.missed/tot.sched):'–'}</b></td><td class="n"><b>${tot.avg==null?'–':tot.avg.toFixed(1)+'★'}</b></td><td class="n"><b>${tot.brq}</b></td></tr></tbody></table></div>
-  <p class="sm mut" style="margin-top:6px">Earlier weeks are simulated. Other numbers this week: ${d.resRep} missed-pickup report${d.resRep===1?'':'s'} from residents, ${d.brq} pickup request${d.brq===1?'':'s'} from barangay officials, ${d.emg} truck emergenc${d.emg===1?'y':'ies'}, ${d.dump} illegal dumping report${d.dump===1?'':'s'}.</p></div>`;
+  <p class="sm mut" style="margin-top:6px">Earlier weeks are simulated${TK?` (counted by the barangays ${TK.id} normally serves)`:''}. Other numbers this week: ${d.resRep} missed-pickup report${d.resRep===1?'':'s'} from residents, ${d.brq} pickup request${d.brq===1?'':'s'} from barangay officials, ${d.emg} truck emergenc${d.emg===1?'y':'ies'}${TK?'':`, ${d.dump} illegal dumping report${d.dump===1?'':'s'}`}.</p></div>`;
  hx('#wkBody').innerHTML=s;
 }
 function weekCSV(){
- const f=S.ui.filter,d=weekData(f),q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[['HAKOT weekly report (simulated data)'],['Week',wkLabel(S.wk||0)],['Area',f==='all'?'All featured barangays':'Barangay '+Bg(f).name],[]];
+ const f=S.ui.filter,tk=S.ui.wkT||'all',d=weekData(f,tk),q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[['HAKOT weekly report (simulated data)'],['Week',wkLabel(S.wk||0)],['Area',f==='all'?'All featured barangays':'Barangay '+Bg(f).name],['Truck',tk==='all'?'All trucks':`${tk} (driver ${T(tk).driver})`],[]];
  L.push(['Measure','Value'],['Stops scheduled',d.m.sched],['Stops collected',d.m.done],['Missed pickups',d.miss],['On-time rate',d.m.on==null?'':pc(d.m.on)],['Average rating',d.avg==null?'':d.avg.toFixed(2)],['Ratings',d.nRate],['Garbage collected (kg)',Math.round(d.m.kgs)],['Resident missed-pickup reports',d.resRep],['Barangay pickup requests',d.brq],['Truck emergencies',d.emg],['Illegal dumping reports',d.dump],[]);
  L.push(['Day','Missed pickups'],...d.byDay.map((v,i)=>[DAYL[i],v==null?'':v]),[]);
  L.push(['Reason missed','Count'],...MISSR.map(r=>[r,d.reasons[r]||0]),[]);
  L.push(['Stars','Ratings'],...[5,4,3,2,1].map(n=>[n,d.dist[n-1]]),[]);
- L.push(['Barangay','Scheduled','Collected','Missed','Avg rating','Ratings','Barangay requests'],...S.brgys.filter(b=>f==='all'||b.id===f).map(b=>{const x=weekData(b.id);return [b.name,x.m.sched,x.m.done,x.miss,x.avg==null?'':x.avg.toFixed(2),x.nRate,x.brq]}),[]);
- L.push(['Resident comments'],['Stars','Barangay','Day','Comment'],...d.notes.map(r=>[r.stars,Bg(r.brgy).name,DAYS[r.day],r.note]));
+ L.push(['Barangay','Scheduled','Collected','Missed','Avg rating','Ratings','Barangay requests'],...S.brgys.filter(b=>f==='all'||b.id===f).map(b=>{const x=weekData(b.id,tk);return [b.name,x.m.sched,x.m.done,x.miss,x.avg==null?'':x.avg.toFixed(2),x.nRate,x.brq]}),[]);
+ L.push(['Truck','Driver','Barangays','Scheduled','Collected','Missed','Main reason','On-time rate','Avg rating','Ratings','Comments'],...S.trucks.filter(t=>tk==='all'||t.id===tk).map(t=>{const x=weekData(f,t.id);return [t.id,t.driver,x.brgys.map(b=>Bg(b).name).join('; '),x.m.sched,x.m.done,x.miss,topReason(x),x.m.on==null?'':pc(x.m.on),x.avg==null?'':x.avg.toFixed(2),x.nRate,x.notes.length]}).filter(r=>r[3]||r[9]),[]);
+ L.push(['Resident comments'],['Stars','Barangay','Truck','Day','Comment'],...d.notes.map(r=>[r.stars,Bg(r.brgy).name,r.truck||'',DAYS[r.day],r.note]));
  return L.map(r=>r.map(q).join(',')).join('\r\n');
 }
 /* ================= emergencies, road closures and illegal dumping (dashboard + forms) ================= */
@@ -3121,8 +3136,9 @@ const ACT={
  skipCancel:()=>{$('#dSheet').hidden=true},
  skipR:d=>{$('#dSheet').hidden=true;const tr=T(S.ui.drvTruck),st=tr.route.find(s=>s.id===tr.cur&&s.status==='pending')||nextStop(tr);if(st)skip(tr,st,d.r,false)},
  sec:d=>{S.ui.sec=d.s},
+ wkT:d=>{S.ui.wkT=d.t},
  wkPrint:()=>{document.body.classList.add('printwk');const done=()=>{document.body.classList.remove('printwk');removeEventListener('afterprint',done)};addEventListener('afterprint',done);try{window.print()}catch(e){}setTimeout(done,1500)},
- wkCSV:()=>{const f=S.ui.filter,data='\ufeff'+weekCSV(),name=`hakot-weekly-report-${f==='all'?'city':Bg(f).name.toLowerCase().replace(/\W+/g,'-')}-${(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(wkStart(S.wk||0))}.csv`;
+ wkCSV:()=>{const f=S.ui.filter,data='\ufeff'+weekCSV(),name=`hakot-weekly-report-${f==='all'?'city':Bg(f).name.toLowerCase().replace(/\W+/g,'-')}${(S.ui.wkT||'all')==='all'?'':'-'+S.ui.wkT.toLowerCase()}-${(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(wkStart(S.wk||0))}.csv`;
   if(DLS){DLS.save({filename:name,data}).catch(()=>toast('The spreadsheet was not saved'));return} // inside the Claude artifact viewer
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},
  brqOpen:()=>{const f=S.ui.filter;if(f==='all')return;S.ui.sec='pq';if(S.ui.brq!==f){S.ui.brq=f;const bf=$('#brqForm');bf.innerHTML=brqFormHTML(f);bf.hidden=false}setTimeout(()=>{$('#brqForm').scrollIntoView({block:'nearest'});$('#brqHH').focus()},0)},
@@ -3201,6 +3217,7 @@ $('#speed').onchange=e=>{S.speed=+e.target.value};
 $('#views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
 $('#rPick').onchange=e=>{S.ui.resHH=e.target.value;suReset();S.ui.df.res=newDF();S.ui.rate={stars:0,tags:[],note:''};S.ui.rUnread=0;bump()};
 $('#dPick').onchange=e=>{S.ui.drvTruck=e.target.value;S.ui.navView='follow';S.ui.df.drv=newDF();S.ui.dUnread=0;bump()};
+$('#wkTruck').onchange=e=>{S.ui.wkT=e.target.value;bump()};
 $('#dFilter').onchange=e=>{S.ui.filter=e.target.value;S.ui.sel=null;bump()};
 $('#setAuto').onchange=e=>{S.set.auto=e.target.checked;if(S.set.auto)S.decs.filter(d=>d.status==='open').forEach(d=>applyDecision(d,decOptions(T(d.truck)).rec,true));bump()};
 $('#setManual').onchange=e=>{S.set.manual=e.target.checked;bump()};
@@ -3243,6 +3260,7 @@ function init(){
  if(S.running)togglePlay();else{$('#play').innerHTML=ic('play','f')}
  $('#play').classList.add('hint');
  $('#rPick').innerHTML=S.brgys.map(b=>`<optgroup label="${esc(b.name)}">${S.hh.filter(h=>h.brgy===b.id).map(h=>`<option value="${h.id}">${h.code} · ${esc(h.stn)}</option>`).join('')}</optgroup>`).join('');
+ $('#wkTruck').innerHTML=`<option value="all">All trucks and drivers</option>`+S.trucks.map(t=>`<option value="${t.id}">${t.id} · ${esc(t.driver)}</option>`).join('');S.ui.wkT='all';
  $('#dPick').innerHTML=S.trucks.map(t=>`<option value="${t.id}">${t.id} · ${esc(t.driver)}</option>`).join('');
  $('#suBrgy').innerHTML=S.brgys.map(b=>`<option value="${b.id}">${esc(b.name)}</option>`).join('');$('#suBrgy').value='';
  $('#dFilter').innerHTML=`<option value="all">All barangays (CENRO)</option>`+S.brgys.map(b=>`<option value="${b.id}">Barangay ${esc(b.name)}</option>`).join('');
