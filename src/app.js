@@ -1452,6 +1452,8 @@ const MOBIL={
  'Unsafe to collect':'Joint site check with the barangay; review the crew\'s safety gear',
  'Gate locked / bin not reachable':'Ask households to put bins at the curb; purok leaders follow up house by house',
  'Not reached in pickup window':'Add a truck or a second trip on heavy days; review route length and the pickup window'};
+/* the artifact viewer only allows saving files through its downloads capability; elsewhere a plain blob link works */
+let DLS=null;try{window.claude?.use?.('downloads')?.then(d=>{DLS=d}).catch(()=>{})}catch(e){}
 const wkStart=w=>new Date(2026,11,7+7*w);
 const wkLabel=w=>{const a=wkStart(w),b=new Date(a);b.setDate(a.getDate()+6);const m=x=>x.toLocaleDateString('en-US',{month:'short'});return `${m(a)} ${a.getDate()}–${m(b)===m(a)?'':m(b)+' '}${b.getDate()}`};
 /* One week's numbers for a barangay (or all). Uses the live simulation for the current week. */
@@ -1743,7 +1745,9 @@ const ACT={
  skipR:d=>{$('#dSheet').hidden=true;const tr=T(S.ui.drvTruck),st=tr.route.find(s=>s.id===tr.cur&&s.status==='pending')||nextStop(tr);if(st)skip(tr,st,d.r,false)},
  sec:d=>{S.ui.sec=d.s},
  wkPrint:()=>{document.body.classList.add('printwk');const done=()=>{document.body.classList.remove('printwk');removeEventListener('afterprint',done)};addEventListener('afterprint',done);try{window.print()}catch(e){}setTimeout(done,1500)},
- wkCSV:()=>{const f=S.ui.filter,a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+weekCSV()],{type:'text/csv'}));a.download=`hakot-weekly-report-${f==='all'?'city':Bg(f).name.toLowerCase().replace(/\W+/g,'-')}-${(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(wkStart(S.wk||0))}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},
+ wkCSV:()=>{const f=S.ui.filter,data='\ufeff'+weekCSV(),name=`hakot-weekly-report-${f==='all'?'city':Bg(f).name.toLowerCase().replace(/\W+/g,'-')}-${(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(wkStart(S.wk||0))}.csv`;
+  if(DLS){DLS.save({filename:name,data}).catch(()=>toast('The spreadsheet was not saved'));return} // inside the Claude artifact viewer
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},
  brqOpen:()=>{const f=S.ui.filter;if(f==='all')return;S.ui.sec='pq';if(S.ui.brq!==f){S.ui.brq=f;const bf=$('#brqForm');bf.innerHTML=brqFormHTML(f);bf.hidden=false}setTimeout(()=>{$('#brqForm').scrollIntoView({block:'nearest'});$('#brqHH').focus()},0)},
  brqR:(d,b)=>{$$('#brqR button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})},
  brqClose:()=>{S.ui.brq=null},
