@@ -55,7 +55,7 @@ const TSL={depot:'At depot',moving:'En route',collecting:'Collecting',waiting:'A
 const PRESSW={'ld-2':7,'p1-3':4,'sa-1':2,'lg-2':2.5};
 const START=440;
 
-const S={ui:{view:'demo',resTab:'home',drvTab:'route',sec:'live',filter:'all',sel:null,reqP:'today',svcP:'today',evP:'week',rate:{stars:0,tags:[]},steps:{},played:false}};
+const S={ui:{view:'demo',resTab:'home',drvTab:'route',sec:'live',filter:'all',sel:null,reqP:'today',svcP:'today',evP:'week',rate:{stars:0,tags:[],note:''},steps:{},played:false}};
 const H=id=>S.Hm[id],Bg=id=>S.Bm[id],Pk=id=>S.Pm[id],St=id=>S.Sm[id],T=id=>S.trucks.find(t=>t.id===id);
 const zoneOf=h=>S.zones.find(z=>z.id===Pk(h.purok).zone);
 const winEnd=s=>{const h=H(s.hh);return zoneOf(h).win[1]};
@@ -332,6 +332,27 @@ function fileReport(hid,note){
  toast(`New missed-pickup report from ${Bg(h.brgy).name}`,'pq');
  bump();
 }
+/* Barangay officials can ask CENRO for a pickup themselves (e.g. a resident with no phone, a pile-up, a hazard). */
+const BRQR=['Resident has no phone or app','Garbage piling up at a spot','Repeated missed pickups','Health or flood hazard','Clean-up drive or event'];
+function fileBrgyReq(hid,reason,note){
+ const h=H(hid),B=Bg(h.brgy);
+ const R={id:'R-'+(2001+S.reps.length),kind:'brgy',hh:hid,brgy:h.brgy,t:S.t,day:S.day,status:'pending',type:'mix',reason,note};
+ S.reps.push(R);
+ notifyRes(hid,'flag','Your barangay asked for a pickup',`${R.id}: Barangay ${B.name} officials asked CENRO to send a truck to your area. You'll be told when one is assigned.`);
+ log(`${R.id}: pickup requested by Barangay ${B.name} officials for ${hn(h)}`,'pq',h.brgy);
+ toast(`Barangay ${B.name} officials requested a pickup`,'pq');
+ bump();return R;
+}
+function brqFormHTML(bid){
+ const B=Bg(bid),ps=S.puroks.filter(p=>p.brgy===bid);
+ return `<div class="card brq"><div class="row"><h3 style="margin:0">${ic('truck')}Request a pickup · Barangay ${esc(B.name)}</h3><span class="sp"></span><span class="tag">Simulated</span></div>
+  <p class="sm mut">For when barangay officials need to step in themselves. The request goes to the top of CENRO's priority queue, and the household is told.</p>
+  <label class="sm stack" style="gap:4px"><b>Where</b><select class="inp" id="brqHH" aria-label="Household or nearest household">${ps.map(p=>`<optgroup label="${esc(p.name)}">${S.hh.filter(h=>h.purok===p.id).map(h=>`<option value="${h.id}">${hn(h)} · ${esc(h.stn)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  <div class="sm"><b>Why</b></div>
+  <div class="chips" id="brqR">${BRQR.map((r,i)=>`<button data-act="brqR" data-r="${esc(r)}" class="${i===0?'on':''}" aria-pressed="${i===0}">${esc(r)}</button>`).join('')}</div>
+  <textarea class="inp" id="brqNote" rows="2" maxlength="300" placeholder="Details for CENRO (optional), e.g. elderly resident, bags at the corner since Monday" aria-label="Details for CENRO"></textarea>
+  <div class="row"><button class="btn pri" data-act="brqSend">${ic('check')}Send request to CENRO</button><button class="btn" data-act="brqClose">Cancel</button></div></div>`;
+}
 function suggest(R){
  const h=H(R.hh),p=h.node;
  return S.trucks.filter(o=>o.type===R.type&&o.status!=='emergency').map(o=>{
@@ -347,8 +368,8 @@ function approveReport(R,tid){
  const i=tr.route.findIndex(s=>s.status==='pending'&&!(s.id===tr.cur&&busy(tr)));
  if(i<0)tr.route.push(st);else tr.route.splice(i,0,st);
  Object.assign(R,{status:'approved',truck:tid,at:S.t,pstop:st.id});
- notifyRes(R.hh,'truck','Report approved',`${tid} (driver ${tr.driver}) is coming back for your garbage. Track it on Home.`);
- notifyDrv(tid,'flag','Priority stop added',`${hn(h)}, ${addr(h)}, ${Bg(h.brgy).name}. Missed-pickup report ${R.id}.`);
+ notifyRes(R.hh,'truck',R.kind==='brgy'?'Pickup on the way':'Report approved',`${tid} (driver ${tr.driver}) is coming ${R.kind==='brgy'?'for':'back for'} your garbage. Track it on Home.`);
+ notifyDrv(tid,'flag','Priority stop added',`${hn(h)}, ${addr(h)}, ${Bg(h.brgy).name}. ${R.kind==='brgy'?'Barangay request':'Missed-pickup report'} ${R.id}.`);
  log(`${R.id} approved: priority stop inserted at the front of ${tid}'s route`,'pq',h.brgy);
  if(tr.status==='moving'||['done','returning'].includes(tr.status)||(tr.status==='depot'&&S.t>=tr.dep))planNext(tr);
  bump();
@@ -368,9 +389,13 @@ function press(hid,auto){
  bump();
 }
 const POS=['On time','Courteous crew','Clean pickup'],NEG=['Late','Missed my bin','Spilled waste','Rude crew'];
-function rate(hid,stars,tags,st){
+/* sample resident comments for simulated ratings (no names, no addresses) */
+const NOTE_POS=['Thank you, kuya! Very fast today.','Crew was polite and swept up after.','On time again. Salamat po!','Truck came right inside our window.'];
+const NOTE_NEG=['Truck came almost two hours late; dogs tore the bags open.','Some garbage fell on the road and was left there.','Truck passed our street without stopping.','Crew was in a hurry and left two bags behind.'];
+const NOTE_SKIP=['Our bin was out by 6 AM. Please come back.','The gate was open; not sure why we were skipped.','The road was clear this morning, not blocked.','Third skip this month on our street.'];
+function rate(hid,stars,tags,st,note=''){
  const h=H(hid);
- S.rates.push({hh:hid,brgy:h.brgy,stars,tags,t:S.t,day:S.day,status:st?.status,reason:st?.reason,truck:st?.truck,drv:st?T(st.truck)?.driver:null});
+ S.rates.push({hh:hid,brgy:h.brgy,stars,tags,note,t:S.t,day:S.day,status:st?.status,reason:st?.reason,truck:st?.truck,drv:st?T(st.truck)?.driver:null});
  if(st)st.rated=true;bump();
 }
 function autoRate(h,st,hist){
@@ -378,7 +403,10 @@ function autoRate(h,st,hist){
  if(st.status==='skipped')s=Math.max(1,Math.min(3,Math.round(rr(.8,3.2)-(b.q<.9?.5:0))));
  else s=Math.max(2,Math.min(5,Math.round(b.rb+rr(-1.1,.9))));
  const tags=s>=4?[pick(POS)]:[pick(NEG)];
- const r={hh:h.id,brgy:h.brgy,stars:s,tags,t:hist?st.t+ri(10,90):S.t,day:st.day,status:st.status,reason:st.reason,truck:st.truck,drv:T(st.truck)?.driver};
+ // comment picked from a hash, not rnd(), so the seeded simulation stays the same
+ const hk=[...(h.id+st.id)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),pool=st.status==='skipped'?NOTE_SKIP:s>=4?NOTE_POS:NOTE_NEG;
+ const note=hk%5<2?pool[(hk>>>3)%pool.length]:'';
+ const r={hh:h.id,brgy:h.brgy,stars:s,tags,note,t:hist?st.t+ri(10,90):S.t,day:st.day,status:st.status,reason:st.reason,truck:st.truck,drv:T(st.truck)?.driver};
  S.rates.push(r);st.rated=true;
 }
 
@@ -1087,13 +1115,19 @@ function renderRes(){
    const u=S.ui.rate,tags=u.stars&&u.stars<4?NEG:POS;
    c+=`<div class="card ratec"><h3>${ic('star')}How was today's ${st.status==='skipped'?'(skipped) ':''}pickup?</h3>
     <div class="rate">${[1,2,3,4,5].map(i=>`<button data-act="rStar" data-n="${i}" class="${i<=u.stars?'on':''}" aria-label="${i} star${i>1?'s':''}">${ic('star','f')}</button>`).join('')}</div>
-    ${u.stars?`<div class="chips" style="margin:8px 0">${tags.map(t=>`<button data-act="rTagT" data-t="${t}" class="${u.tags.includes(t)?'on':''}">${t}</button>`).join('')}</div><button class="btn pri wide" data-act="rSubmit">Send rating</button>`:'<p class="sm mut">Tap a star. Ratings go to your barangay and CENRO.</p>'}</div>`;
+    ${u.stars?`<div class="chips" style="margin:8px 0">${tags.map(t=>`<button data-act="rTagT" data-t="${t}" class="${u.tags.includes(t)?'on':''}">${t}</button>`).join('')}</div>
+    <label class="sm rnl" for="rNote"><b>Tell us more</b> <span class="mut">(optional)</span></label>
+    <textarea class="inp" id="rNote" rows="3" maxlength="300" placeholder="${u.stars<4?'What happened? For example: the truck came late, bags were left behind':'Anything you want to tell the crew?'}"></textarea>
+    <p class="sm mut" style="margin:4px 0 8px">Your barangay and CENRO read this with your rating.</p><button class="btn pri wide" data-act="rSubmit">Send rating</button>`:'<p class="sm mut">Tap a star. Ratings go to your barangay and CENRO.</p>'}</div>`;
   }else{
    const r=S.rates.filter(x=>x.hh===h.id).pop();
-   if(r)c+=`<div class="card row">${stars(r.stars)}<span class="sm mut">You rated this pickup. Thank you.</span></div>`;
+   if(r)c+=`<div class="card"><div class="row">${stars(r.stars)}<span class="sm mut">You rated this pickup. Thank you.</span></div>${r.note?`<p class="sm rnote">"${esc(r.note)}"</p>`:''}</div>`;
   }
  }
- hx('#rStatus').innerHTML=c;
+ // keep the comment box (and what the resident is typing) while the rest of the screen refreshes
+ const rs=$('#rStatus'),ta0=document.activeElement;
+ if(!(rs._h===c&&ta0&&ta0.id==='rNote'))hx('#rStatus').innerHTML=c;
+ const ta=$('#rNote');if(ta&&ta!==document.activeElement&&ta.value!==S.ui.rate.note)ta.value=S.ui.rate.note;
  // actions
  let a='';
  const todayPress=S.press.filter(p=>p.hh===h.id&&p.day===S.day);
@@ -1111,9 +1145,9 @@ function renderRes(){
  const reps=S.reps.filter(r=>r.hh===h.id&&r.day===S.day);
  for(const R of reps){
   const steps=[['Received',true],['Truck assigned',R.status==='approved'||R.status==='resolved'],['Collected',R.status==='resolved']];
-  a+=`<div class="card"><h3>${ic('flag')}Missed-pickup report ${R.id}</h3>${stepper(steps)}${R.status==='escalated'?'<p class="sm" style="margin-top:6px"><span class="tag warn">Escalated to CENRO</span></p>':''}
+  a+=`<div class="card"><h3>${ic('flag')}${R.kind==='brgy'?'Pickup requested by your barangay':'Missed-pickup report'} ${R.id}</h3>${stepper(steps)}${R.status==='escalated'?'<p class="sm" style="margin-top:6px"><span class="tag warn">Escalated to CENRO</span></p>':''}
    ${R.status==='approved'?`<p class="sm" style="margin-top:6px">${R.truck} is coming · <b data-eta="${R.pstop}">${esc(etaText(allToday().find(s=>s.id===R.pstop)||{}))}</b></p>`:''}
-   ${R.status==='resolved'?`<p class="sm mut" style="margin-top:6px">Resolved ${fmtD(R.rt)} after you reported.</p>`:''}</div>`;
+   ${R.status==='resolved'?`<p class="sm mut" style="margin-top:6px">Resolved ${fmtD(R.rt)} after ${R.kind==='brgy'?'the request':'you reported'}.</p>`:''}</div>`;
  }
  // Report tab: one place for both kinds of report (UX-12)
  hx('#rMissed').innerHTML=`<div class="card"><h3>${ic('flag')}Missed pickup</h3>${rep?`<p class="sm" style="margin-bottom:8px">Your ${rep.status==='skipped'?'stop was skipped':'pickup window has passed'}. Tell your barangay and CENRO.</p><button class="btn wide bad" data-act="rReport">${ic('flag')}Report missed pickup</button>`:`<p class="sm mut">${reps.length?`You reported today's pickup (${reps[reps.length-1].id}). Track it on Home.`:'Available when your scheduled pickup is skipped or its window passes.'}</p>`}</div>`;
@@ -1224,6 +1258,9 @@ function renderDash(){
  hx('#dTitle').innerHTML=B?`Barangay <em>${esc(B.name)}</em>`:'City of San Pedro · <em>CENRO</em>';
  $('#dSub').textContent=B?'Barangay officials view · filtered to this barangay':'HAKOT: Hauling Alerts and Key Operations Tracker · City Environment and Natural Resources Office (CENRO) · 6 featured barangays';
  $('#dFilter').value=f;
+ $('#dReqBtn').hidden=!B;
+ if(S.ui.brq&&S.ui.brq!==f){S.ui.brq=null}
+ const bf=$('#brqForm');if(!S.ui.brq&&!bf.hidden){bf.hidden=true;bf.innerHTML=''}
  const m=metrics(f,'today'),act=trucksFor(f).filter(t=>!['depot','done'].includes(t.status)).length;
  const openD=S.decs.filter(d=>d.status==='open'&&(f==='all'||d.brgys.includes(f))).length;
  const dOpen=S.dump.filter(r=>['new','inspect','cleanup'].includes(r.status)&&(f==='all'||r.brgy===f)).length,dNew=S.dump.filter(r=>r.status==='new'&&(f==='all'||r.brgy===f)).length;
@@ -1236,7 +1273,7 @@ function renderDash(){
  $('#cPq').textContent=m.open||'';$('#cIds').textContent=Object.values(S.reg).filter(R=>R.st==='pending'&&(S.ui.filter==='all'||R.brgy===S.ui.filter)).length||'';$('#cRsg').textContent=openD||'';
  $$('#dNav button').forEach(b=>{const on=b.dataset.s===S.ui.sec;b.setAttribute('aria-pressed',on);if(on&&S.ui.lastSec!==S.ui.sec){S.ui.lastSec=S.ui.sec;navScrollB=b}}); // scrolled in renderAll, after all writes
  $$('.sec').forEach(s=>s.classList.toggle('on',s.dataset.sec===S.ui.sec));
- ({live:dLive,req:dReq,svc:dSvc,pq:dPq,rsg:dRsg,emg:dEmgSec,dump:dDumpSec,ids:dIds,zones:dZones,eval:dEval})[S.ui.sec]();
+ ({live:dLive,req:dReq,svc:dSvc,pq:dPq,rsg:dRsg,emg:dEmgSec,dump:dDumpSec,ids:dIds,zones:dZones,eval:dEval,wk:dWeek})[S.ui.sec]();
 }
 function truckCard(tr){
  const p=tr.load/tr.cap,col=p>=.9?'bad':p>=.8?'warn':'ok',sv=servingB(tr),left=pend(tr).length;
@@ -1324,15 +1361,15 @@ function dIds(){
 }
 function dPq(){
  const f=S.ui.filter,l=S.reps.filter(r=>r.day===S.day&&(f==='all'||r.brgy===f));
- const ord={pending:0,escalated:1,approved:2,resolved:3},L=[...l].sort((a,b)=>ord[a.status]-ord[b.status]||a.t-b.t);
- $('#pqP').textContent=`Missed-pickup reports from residents${f==='all'?' across the city':' in '+Bg(f).name}. Approving inserts the stop at the front of the chosen truck's route; escalating sends it to the CENRO supervisor.`;
- if(!L.length){hx('#pqList').innerHTML='<p class="empty">No missed-pickup reports today. Use the resident app or Presenter to create one.</p>';return}
+ const ord={pending:0,escalated:1,approved:2,resolved:3},L=[...l].sort((a,b)=>ord[a.status]-ord[b.status]||(a.kind==='brgy'?0:1)-(b.kind==='brgy'?0:1)||a.t-b.t);
+ $('#pqP').textContent=`Missed-pickup reports from residents and pickup requests from barangay officials${f==='all'?' across the city':' in '+Bg(f).name}. Approving inserts the stop at the front of the chosen truck's route; escalating sends it to the CENRO supervisor.`;
+ if(!L.length){hx('#pqList').innerHTML=`<p class="empty">No missed-pickup reports or barangay requests today. Use the resident app${f==='all'?'':', the Request pickup button above,'} or Presenter to create one.</p>`;return}
  hx('#pqList').innerHTML=L.map(R=>{
   const h=H(R.hh),sg=['pending','escalated'].includes(R.status)?suggest(R):[];
   const stat={pending:'<span class="tag bad">Waiting</span>',escalated:'<span class="tag warn">Escalated to CENRO</span>',approved:`<span class="tag acc">Approved · ${R.truck}</span>`,resolved:`<span class="tag ok">${ic('check')}Resolved in ${fmtD(R.rt)}</span>`}[R.status];
-  return `<div class="pqi ${R.status}"><div class="row"><h4>${R.id} · ${esc(hn(h))}</h4>${stat}<span class="sp"></span><span class="sm mut">${['pending','escalated'].includes(R.status)?`waiting <b data-ago="${R.t}">${fmtD(S.t-R.t)}</b>`:`reported ${fmtT(R.t)}`}</span></div>
+  return `<div class="pqi ${R.status}"><div class="row"><h4>${R.id} · ${esc(hn(h))}</h4>${R.kind==='brgy'?`<span class="tag brg">${ic('users')}Barangay request</span>`:''}${stat}<span class="sp"></span><span class="sm mut">${['pending','escalated'].includes(R.status)?`waiting <b data-ago="${R.t}">${fmtD(S.t-R.t)}</b>`:`reported ${fmtT(R.t)}`}</span></div>
    <div class="sm">${esc(addr(h))}, ${Pk(h.purok).name}, <b>${esc(Bg(h.brgy).name)}</b></div>
-   <div class="sm">Driver's skip reason: <b>${esc(R.reason)}</b>${R.drv?` (${R.truckWas}, ${esc(R.drv)})`:''}${R.note?` · Resident: "${esc(R.note)}"`:''}</div>
+   ${R.kind==='brgy'?`<div class="sm">Requested by Barangay ${esc(Bg(R.brgy).name)} officials: <b>${esc(R.reason)}</b>${R.note?` · "${esc(R.note)}"`:''}</div>`:`<div class="sm">Driver's skip reason: <b>${esc(R.reason)}</b>${R.drv?` (${R.truckWas}, ${esc(R.drv)})`:''}${R.note?` · Resident: "${esc(R.note)}"`:''}</div>`}
    ${R.status==='approved'?`<div class="sm">${R.truck} ETA <b data-eta="${R.pstop}">${esc(etaText(allToday().find(s=>s.id===R.pstop)||{}))}</b></div>`:''}
    ${sg.length?`<div class="row">${sg.slice(0,3).map((s,i)=>`<button class="btn sm ${i===0?'pri':''}" data-act="approve" data-r="${R.id}" data-t="${s.id}">${ic('check')}Approve → ${s.id}${i===0?' (suggested)':''} · arrives in ~${Math.max(1,Math.round(s.min))} min</button>`).join('')}${R.status==='pending'?`<button class="btn sm" data-act="escalate" data-r="${R.id}">${ic('up')}Escalate</button>`:''}</div>`:''}</div>`;
  }).join('');
@@ -1401,11 +1438,114 @@ function dEval(){
  const gaps=rows.filter(r=>r.m.on!=null&&r.m.avg!=null).map(r=>({...r,g:r.m.avg/5-r.m.on})).sort((a,b)=>a.g-b.g);
  if(gaps[0]&&gaps[0].g<-.12){const g=gaps[0];s+=`<div class="note"><b>${esc(g.b.name)}</b> is ${pc(g.m.on)} on time by the system's count, but residents give it ${g.m.avg.toFixed(1)}★. The gap is worth a look: check the skip reasons below and the bin-full map.</div>`}
  const rts=S.rates.filter(r=>(p==='today'?r.day===S.day:r.day<=S.day)&&(f==='all'||r.brgy===f)).sort((a,b)=>b.day-a.day||b.t-a.t).slice(0,14);
- s+=`<div class="card"><h3>Latest resident ratings</h3>${rts.map(r=>{const h=H(r.hh);return `<div class="rt"><div><div class="row">${stars(r.stars)}<b>${esc(hn(h))}</b><span class="sm mut">${esc(Bg(r.brgy).name)} · ${DAYS[r.day]} ${fmtT(r.t)}</span></div><div class="row" style="margin-top:4px">${r.tags.map(t=>`<span class="tag ${NEG.includes(t)?'bad':'ok'}">${esc(t)}</span>`).join('')}</div></div>
+ s+=`<div class="card"><h3>Latest resident ratings</h3>${rts.map(r=>{const h=H(r.hh);return `<div class="rt"><div><div class="row">${stars(r.stars)}<b>${esc(hn(h))}</b><span class="sm mut">${esc(Bg(r.brgy).name)} · ${DAYS[r.day]} ${fmtT(r.t)}</span></div><div class="row" style="margin-top:4px">${r.tags.map(t=>`<span class="tag ${NEG.includes(t)?'bad':'ok'}">${esc(t)}</span>`).join('')}</div>${r.note?`<p class="sm rnote">"${esc(r.note)}"</p>`:''}</div>
   ${r.status==='skipped'?`<div class="why sm"><b>Skipped stop.</b> Driver's reason: "${esc(r.reason)}"${r.drv?` · ${r.truck}, ${esc(r.drv)}`:''}</div>`:`<div class="sm mut rtm">Collected${r.truck?' by '+r.truck:''}</div>`}</div>`}).join('')||'<p class="empty">No ratings yet.</p>'}</div>`;
  const wkE=S.emg.filter(e=>f==='all'||e.brgy===f),wkD=S.dump.filter(r=>f==='all'||r.brgy===f),cl=wkD.filter(r=>r.status==='cleared'),he=wkE.filter(e=>e.helpAt!=null);
  s+=`<div class="card"><h3>Incidents this week</h3><div class="tiles"><div class="tile"><b>${wkE.length}</b><span>Truck emergencies${he.length?` · avg ${fmtD(sum(he,e=>e.helpAt-e.t)/he.length)} to send help`:''}</span></div><div class="tile"><b>${S.closures.filter(c=>f==='all'||c.brgy===f).length}</b><span>Road closures reported</span></div><div class="tile"><b>${wkD.length}</b><span>Illegal dumping reports · ${cl.length} cleared${cl.length?`, avg ${fmtD(sum(cl,r=>r.rt)/cl.length)}`:''}</span></div></div></div>`;
  hx('#evBody').innerHTML=s;
+}
+/* ================= weekly report (for the LGU's monthly report) ================= */
+const MISSR=[...SKIPR,'Not reached in pickup window'];
+const MOBIL={
+ 'No bin out':'Info drive on pickup days and the pickup window (barangay announcement, purok leaders)',
+ 'Road blocked / no access':'Clear access with the City Engineering Office and traffic aides; plan a smaller vehicle for tight streets',
+ 'Unsafe to collect':'Joint site check with the barangay; review the crew\'s safety gear',
+ 'Gate locked / bin not reachable':'Ask households to put bins at the curb; purok leaders follow up house by house',
+ 'Not reached in pickup window':'Add a truck or a second trip on heavy days; review route length and the pickup window'};
+const wkStart=w=>new Date(2026,11,7+7*w);
+const wkLabel=w=>{const a=wkStart(w),b=new Date(a);b.setDate(a.getDate()+6);const m=x=>x.toLocaleDateString('en-US',{month:'short'});return `${m(a)} ${a.getDate()}–${m(b)===m(a)?'':m(b)+' '}${b.getDate()}`};
+/* One week's numbers for a barangay (or all). Uses the live simulation for the current week. */
+function weekData(f){
+ const inB=x=>f==='all'||x.brgy===f;
+ const recs=[...S.past,...allToday()].filter(s=>!s.priority&&inB(s));
+ const isMiss=s=>s.status==='skipped'||(s.status==='pending'&&s.day===S.day&&S.t>winEnd(s));
+ const miss=recs.filter(isMiss),byDay=[0,1,2,3,4,5,6].map(d=>d>S.day?null:miss.filter(s=>s.day===d).length);
+ const reasons=Object.fromEntries(MISSR.map(r=>[r,0]));
+ for(const s of miss){const r=s.status==='pending'?'Not reached in pickup window':(s.reason||'Not reached in pickup window');reasons[r]=(reasons[r]||0)+1}
+ const rts=S.rates.filter(inB),dist=[1,2,3,4,5].map(n=>rts.filter(r=>r.stars===n).length);
+ const tags={};for(const r of rts)for(const t of r.tags)tags[t]=(tags[t]||0)+1;
+ const m=metrics(f,'week');
+ return {m,byDay,miss:miss.length,reasons,dist,nRate:rts.length,avg:rts.length?sum(rts,r=>r.stars)/rts.length:null,tags,
+  notes:rts.filter(r=>r.note).sort((a,b)=>a.stars-b.stars||b.day-a.day||b.t-a.t),
+  brq:S.reps.filter(r=>r.kind==='brgy'&&inB(r)).length,resRep:S.reps.filter(r=>r.kind!=='brgy'&&inB(r)).length,
+  emg:S.emg.filter(inB).length,dump:S.dump.filter(inB).length};
+}
+/* Three earlier weeks, made up (seeded), so the LGU can see a month. */
+function seedWeekHist(){
+ S.wkHist=withSeed(4242,()=>[3,2,1].map(k=>{
+  const rows={};
+  for(const b of S.brgys){
+   const sched=S.hh.filter(h=>h.brgy===b.id).length*2,p=(1-b.q)*rr(.75,1.35),missed=Math.round(sched*p);
+   const reasons=Object.fromEntries(MISSR.map(r=>[r,0]));for(let i=0;i<missed;i++)reasons[pick(MISSR)]++;
+   const nRate=Math.round(sched*rr(.18,.3));
+   rows[b.id]={sched,missed,done:sched-missed,avg:Math.max(1,Math.min(5,b.rb+rr(-.35,.2))),nRate,reasons,brq:rnd()<.3?1:0};
+  }
+  return {w:-k,rows};
+ }));
+}
+function weekRow(rows,f){
+ const L=f==='all'?Object.values(rows):[rows[f]].filter(Boolean),nR=sum(L,r=>r.nRate);
+ const reasons={};for(const r of L)for(const k in r.reasons)reasons[k]=(reasons[k]||0)+r.reasons[k];
+ return {sched:sum(L,r=>r.sched),done:sum(L,r=>r.done),missed:sum(L,r=>r.missed),nRate:nR,avg:nR?sum(L,r=>r.avg*r.nRate)/nR:null,reasons,brq:sum(L,r=>r.brq||0)};
+}
+function archiveWeek(){
+ const rows={};
+ for(const b of S.brgys){const d=weekData(b.id);rows[b.id]={sched:d.m.sched,done:d.m.done,missed:d.miss,avg:d.avg??0,nRate:d.nRate,reasons:d.reasons,brq:d.brq}}
+ S.wkHist.push({w:S.wk,rows});while(S.wkHist.length>3)S.wkHist.shift();
+}
+const hbar=(label,v,max,cls='',tip)=>`<div class="hb" title="${esc(tip||label+': '+v)}"><span class="hbl">${label}</span><span class="hbt"><i class="${cls}" style="width:${max?Math.max(v?2:0,v/max*100):0}%"></i></span><b class="num">${v}</b></div>`;
+function dWeek(){
+ const f=S.ui.filter,B=f==='all'?null:Bg(f),d=weekData(f),m=d.m;
+ $('#wkH').textContent=`Weekly report${B?' · '+B.name:''}`;
+ $('#wkP').textContent=`Week of ${wkLabel(S.wk||0)}, ${S.day<6?'so far (Mon to '+DAYS[S.day]+')':'full week'} · ${B?'Barangay '+B.name:'all 6 featured barangays'}. Print it or download the numbers to build CENRO's monthly report.`;
+ let s=`<div class="tiles wkt">
+  <div class="tile"><b style="color:var(--bad)">${d.miss}</b><span>Missed pickups (skipped or not reached)</span></div>
+  <div class="tile"><b>${m.done}<small>/${m.sched}</small></b><span>Stops collected${m.pending?` (${m.pending} still on today's routes)`:''}</span></div>
+  <div class="tile"><b>${m.on==null?'–':pc(m.on)}</b><span>On-time rate</span></div>
+  <div class="tile"><b>${d.avg==null?'–':d.avg.toFixed(1)+'★'}</b><span>Resident rating (${d.nRate} ratings)</span></div>
+  <div class="tile"><b>${m.resp==null?'–':fmtD(m.resp)}</b><span>Avg time to fix a reported miss</span></div>
+  <div class="tile"><b>${kg(m.kgs)}</b><span>Garbage collected (weight sensors)</span></div></div>`;
+ const mx=Math.max(1,...d.byDay.map(v=>v||0));
+ s+=`<div class="g2 wkg"><div class="card"><h3>Missed pickups by day</h3><div class="vb" role="img" aria-label="Missed pickups by day: ${d.byDay.map((v,i)=>DAYS[i]+' '+(v==null?'not yet':v)).join(', ')}">${d.byDay.map((v,i)=>`<div class="vbc ${v==null?'fut':''}" title="${DAYL[i]}: ${v==null?'not yet':v+' missed'}"><b class="num">${v==null?'':v}</b><span class="vbt"><i style="height:${v?Math.max(4,v/mx*100):0}%"></i></span><span class="sm">${DAYS[i]}</span></div>`).join('')}</div></div>`;
+ const rs=MISSR.map(r=>[r,d.reasons[r]||0]).sort((a,b)=>b[1]-a[1]),rmx=Math.max(1,...rs.map(r=>r[1]));
+ s+=`<div class="card"><h3>Why pickups were missed</h3><div class="hbs">${rs.map(([r,v])=>hbar(esc(r),v,rmx,'',`${r}: ${v} missed (${d.miss?pc(v/d.miss):'0%'})`)).join('')}</div><p class="sm mut" style="margin-top:6px">Driver's skip reason in the app. "Not reached" means the pickup window passed with no truck.</p></div></div>`;
+ const dmx=Math.max(1,...d.dist);
+ const neg=NEG.map(t=>[t,d.tags[t]||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+ s+=`<div class="g2 wkg"><div class="card"><h3>Resident ratings</h3><div class="hbs">${[5,4,3,2,1].map(n=>hbar(n+'★',d.dist[n-1],dmx,n<=2?'lo':'',`${n} star${n>1?'s':''}: ${d.dist[n-1]} ratings`)).join('')}</div>
+  ${neg.length?`<p class="sm" style="margin-top:8px"><b>Top complaints:</b> ${neg.map(([t,v])=>`${esc(t)} (${v})`).join(' · ')}</p>`:''}</div>
+  <div class="card"><h3>What residents said</h3>${d.notes.slice(0,5).map(r=>`<div class="wkq"><div class="row">${stars(r.stars)}<span class="sm mut">${esc(hn(H(r.hh)))} · ${esc(Bg(r.brgy).name)} · ${DAYS[r.day]}</span></div><p class="sm rnote">"${esc(r.note)}"</p></div>`).join('')||'<p class="empty">No written comments yet this week.</p>'}${d.notes.length>5?`<p class="sm mut">${d.notes.length-5} more in Service evaluation.</p>`:''}</div></div>`;
+ // what to mobilize: biggest reasons first, with the barangay where it happens most
+ const acts=rs.filter(r=>r[1]>0).slice(0,3).map(([r,v])=>{
+  const top=f==='all'?S.brgys.map(b=>[b,weekData(b.id).reasons[r]||0]).sort((a,b)=>b[1]-a[1])[0]:null;
+  return `<li><b>${esc(r)}</b> · ${v} missed${top&&top[1]?`, most in ${esc(top[0].name)} (${top[1]})`:''}<br><span class="sm">${esc(MOBIL[r]||'Review with the barangay and crew')}</span></li>`});
+ if(d.emg)acts.push(`<li><b>Truck emergencies</b> · ${d.emg} this week<br><span class="sm">Schedule a maintenance check for the trucks involved</span></li>`);
+ if(d.dump)acts.push(`<li><b>Illegal dumping</b> · ${d.dump} reports<br><span class="sm">Send cleanup crews and post no-dumping signs at repeat spots</span></li>`);
+ if(f==='all'){const low=S.brgys.map(b=>({b,a:weekData(b.id).avg})).filter(x=>x.a!=null).sort((a,b)=>a.a-b.a)[0];if(low&&low.a<3.8)acts.push(`<li><b>Low resident rating in ${esc(low.b.name)}</b> · ${low.a.toFixed(1)}★<br><span class="sm">Meet the crew and barangay officials; read the residents' comments together</span></li>`)}
+ s+=`<div class="card wkm"><h3>${ic('flag')}What to mobilize next week</h3>${acts.length?`<ol class="stack">${acts.join('')}</ol>`:'<p class="empty">Nothing stands out this week.</p>'}<p class="sm mut">Suggestions from the numbers above. CENRO and the barangays decide.</p></div>`;
+ if(f==='all'){
+  const rows=S.brgys.map(b=>({b,d:weekData(b.id)}));
+  s+=`<div class="card"><h3>By barangay</h3><div class="tbl"><table><thead><tr><th>Barangay</th><th class="n">Collected</th><th class="n">Missed</th><th>Main reason</th><th class="n">Rating</th><th class="n">Brgy requests</th></tr></thead><tbody>
+   ${rows.map(({b,d:x})=>{const top=Object.entries(x.reasons).sort((p,q)=>q[1]-p[1])[0];return `<tr><td><b>${esc(b.name)}</b></td><td class="n">${x.m.done}/${x.m.sched}</td><td class="n" ${x.miss?'style="color:var(--bad)"':''}>${x.miss}</td><td class="sm">${top&&top[1]?esc(top[0]):'<span class="mut">–</span>'}</td><td class="n">${x.avg==null?'–':x.avg.toFixed(1)+'★'} <span class="mut sm">(${x.nRate})</span></td><td class="n">${x.brq}</td></tr>`}).join('')}</tbody></table></div></div>`;
+ }
+ // the month: three earlier weeks (simulated) + this week
+ const cur={sched:m.sched,done:m.done,missed:d.miss,avg:d.avg,nRate:d.nRate,brq:d.brq},wks=[...S.wkHist.map(W=>({w:W.w,...weekRow(W.rows,f)})),{w:S.wk||0,...cur,now:true}];
+ const tot={sched:sum(wks,x=>x.sched),done:sum(wks,x=>x.done),missed:sum(wks,x=>x.missed),nRate:sum(wks,x=>x.nRate),brq:sum(wks,x=>x.brq)};
+ tot.avg=tot.nRate?sum(wks,x=>(x.avg||0)*x.nRate)/tot.nRate:null;
+ s+=`<div class="card"><h3>Last 4 weeks, for the monthly report</h3><div class="tbl"><table><thead><tr><th>Week</th><th class="n">Collected</th><th class="n">Missed</th><th class="n">Missed rate</th><th class="n">Rating</th><th class="n">Brgy requests</th></tr></thead><tbody>
+  ${wks.map(x=>`<tr class="${x.now?'hl':''}"><td>${wkLabel(x.w)}${x.now?' <span class="tag">this week</span>':''}</td><td class="n">${x.done}/${x.sched}</td><td class="n">${x.missed}</td><td class="n">${x.sched?pc(x.missed/x.sched):'–'}</td><td class="n">${x.avg==null?'–':x.avg.toFixed(1)+'★'}</td><td class="n">${x.brq}</td></tr>`).join('')}
+  <tr class="tot"><td><b>4-week total</b></td><td class="n"><b>${tot.done}/${tot.sched}</b></td><td class="n"><b>${tot.missed}</b></td><td class="n"><b>${tot.sched?pc(tot.missed/tot.sched):'–'}</b></td><td class="n"><b>${tot.avg==null?'–':tot.avg.toFixed(1)+'★'}</b></td><td class="n"><b>${tot.brq}</b></td></tr></tbody></table></div>
+  <p class="sm mut" style="margin-top:6px">Earlier weeks are simulated. Other numbers this week: ${d.resRep} missed-pickup report${d.resRep===1?'':'s'} from residents, ${d.brq} pickup request${d.brq===1?'':'s'} from barangay officials, ${d.emg} truck emergenc${d.emg===1?'y':'ies'}, ${d.dump} illegal dumping report${d.dump===1?'':'s'}.</p></div>`;
+ hx('#wkBody').innerHTML=s;
+}
+function weekCSV(){
+ const f=S.ui.filter,d=weekData(f),q=v=>`"${String(v).replace(/"/g,'""')}"`,L=[['HAKOT weekly report (simulated data)'],['Week',wkLabel(S.wk||0)],['Area',f==='all'?'All featured barangays':'Barangay '+Bg(f).name],[]];
+ L.push(['Measure','Value'],['Stops scheduled',d.m.sched],['Stops collected',d.m.done],['Missed pickups',d.miss],['On-time rate',d.m.on==null?'':pc(d.m.on)],['Average rating',d.avg==null?'':d.avg.toFixed(2)],['Ratings',d.nRate],['Garbage collected (kg)',Math.round(d.m.kgs)],['Resident missed-pickup reports',d.resRep],['Barangay pickup requests',d.brq],['Truck emergencies',d.emg],['Illegal dumping reports',d.dump],[]);
+ L.push(['Day','Missed pickups'],...d.byDay.map((v,i)=>[DAYL[i],v==null?'':v]),[]);
+ L.push(['Reason missed','Count'],...MISSR.map(r=>[r,d.reasons[r]||0]),[]);
+ L.push(['Stars','Ratings'],...[5,4,3,2,1].map(n=>[n,d.dist[n-1]]),[]);
+ L.push(['Barangay','Scheduled','Collected','Missed','Avg rating','Ratings','Barangay requests'],...S.brgys.filter(b=>f==='all'||b.id===f).map(b=>{const x=weekData(b.id);return [b.name,x.m.sched,x.m.done,x.miss,x.avg==null?'':x.avg.toFixed(2),x.nRate,x.brq]}),[]);
+ L.push(['Resident comments'],['Stars','Barangay','Day','Comment'],...d.notes.map(r=>[r.stars,Bg(r.brgy).name,DAYS[r.day],r.note]));
+ return L.map(r=>r.map(q).join(',')).join('\r\n');
 }
 /* ================= emergencies, road closures and illegal dumping (dashboard + forms) ================= */
 function emgCard(E){
@@ -1541,7 +1681,7 @@ function scenario(k){
  if(k==='report'){if(!canReport(S.ui.resHH))scenario('skip');fileReport(S.ui.resHH,'Our bin was out before 6 AM')}
  if(k==='full'){if(!pend(tr).length){toast(`${tr.id} has no stops left. Pick another truck in the driver app.`,'live');return}tr.load=Math.max(tr.load,Math.round(tr.cap*.91));const D=openDec(tr);if(!D)makeDecision(tr)}
  if(k==='rate'){const done=allToday().filter(s=>s.status!=='pending'&&!s.rated&&s.hh!==S.ui.resHH);for(let i=0;i<5&&done.length;i++){const st=done.splice(Math.floor(rnd()*done.length),1)[0];autoRate(H(st.hh),st)}log('New resident ratings received','rate')}
- if(k==='follow'){const tr2=T(S.ui.drvTruck),ps=pend(tr2).filter(s=>!s.priority);const st=ps[Math.min(3,ps.length-1)];if(st){S.ui.resHH=st.hh;S.ui.rate={stars:0,tags:[]};S.ui.rUnread=0}}
+ if(k==='follow'){const tr2=T(S.ui.drvTruck),ps=pend(tr2).filter(s=>!s.priority);const st=ps[Math.min(3,ps.length-1)];if(st){S.ui.resHH=st.hh;S.ui.rate={stars:0,tags:[],note:''};S.ui.rUnread=0}}
  if(k==='sos'){if(!openEmg(tr))raiseEmg(tr,"Truck breakdown / won't start")}
  if(k==='flood'){if(tr.status==='emergency'){toast(`${tr.id} is stopped for an emergency. Pick another truck in the driver app.`,'emg');return}if(!closeAhead(tr,'Flooded',true))toast('No road ahead of this truck to close.','emg')}
  if(k==='dumpForm'){const h=H(S.ui.resHH),F=S.ui.df.res=newDF();let n=h.node;withSeed(99+S.dump.length,()=>{for(let i=0;i<4;i++){const es=ADJ[n];const e=C.edges[es[Math.floor(rnd()*es.length)]];n=e[0]===n?e[1]:e[0]}});F.node=n;F.center=[h.x,h.y];F.photos=[{s:0}];F.kind=DKIND[0];F.size='Medium';$('#dfLm-R').value='Vacant lot beside the creek';S.ui.resTab='report';$('#rScr').scrollTop=0}
@@ -1557,10 +1697,10 @@ function nextDay(){
  S.emg.forEach(E=>{if(['open','help'].includes(E.status)){E.status='resolved';E.done=S.t;E.rt=ABS()-E.abs;E.by='overnight'}});S.trucks.forEach(t=>{t.emgId=null;t.detour=null});
  S.dump.forEach(R=>{if(R.status==='cleanup')dumpClear(R)});
  S.day++;S.advanced=true;
- if(S.day>6){S.day=0;S.wk=(S.wk||0)+1;S.past=[];S.press=[];S.rates=[];S.reps=S.reps.filter(r=>r.status==='pending');S.emg=[];S.dump=S.dump.filter(r=>['new','inspect'].includes(r.status));S.closures=S.closures.filter(c=>c.status==='active')}
+ if(S.day>6){archiveWeek();S.day=0;S.wk=(S.wk||0)+1;S.past=[];S.press=[];S.rates=[];S.reps=S.reps.filter(r=>r.status==='pending');S.emg=[];S.dump=S.dump.filter(r=>['new','inspect'].includes(r.status));S.closures=S.closures.filter(c=>c.status==='active')}
  S.t=405;S.later=[];genRoutes(S.day);
  log(`New service day: ${DAYL[S.day]}. Routes rebuilt from the zone schedules.`,'day');
- S.ui.rate={stars:0,tags:[]};
+ S.ui.rate={stars:0,tags:[],note:''};
 }
 
 /* ================= view, actions, events ================= */
@@ -1596,12 +1736,18 @@ const ACT={
  rReport:()=>fileReport(S.ui.resHH,'Our bin was out on time'),
  rStar:d=>{S.ui.rate.stars=+d.n;S.ui.rate.tags=[]},
  rTagT:d=>{const t=S.ui.rate.tags;t.includes(d.t)?t.splice(t.indexOf(d.t),1):t.push(d.t)},
- rSubmit:()=>{const st=curStop(S.ui.resHH);if(st&&S.ui.rate.stars){rate(S.ui.resHH,S.ui.rate.stars,[...S.ui.rate.tags],st);log(`${hn(H(S.ui.resHH))} rated today's pickup ${S.ui.rate.stars}★`,'rate',H(S.ui.resHH).brgy);S.ui.rate={stars:0,tags:[]}}},
+ rSubmit:()=>{const st=curStop(S.ui.resHH);if(st&&S.ui.rate.stars){rate(S.ui.resHH,S.ui.rate.stars,[...S.ui.rate.tags],st,(S.ui.rate.note||'').trim().slice(0,300));log(`${hn(H(S.ui.resHH))} rated today's pickup ${S.ui.rate.stars}★`,'rate',H(S.ui.resHH).brgy);S.ui.rate={stars:0,tags:[],note:''}}},
  dCollect:()=>{const tr=T(S.ui.drvTruck),st=tr.route.find(s=>s.id===tr.cur&&s.status==='pending')||nextStop(tr);if(st&&!['toMRF','unloading','holding'].includes(tr.status)){collect(tr,st)}},
  dSkip:()=>{$('#dSheet').hidden=false},
  skipCancel:()=>{$('#dSheet').hidden=true},
  skipR:d=>{$('#dSheet').hidden=true;const tr=T(S.ui.drvTruck),st=tr.route.find(s=>s.id===tr.cur&&s.status==='pending')||nextStop(tr);if(st)skip(tr,st,d.r,false)},
  sec:d=>{S.ui.sec=d.s},
+ wkPrint:()=>{document.body.classList.add('printwk');const done=()=>{document.body.classList.remove('printwk');removeEventListener('afterprint',done)};addEventListener('afterprint',done);try{window.print()}catch(e){}setTimeout(done,1500)},
+ wkCSV:()=>{const f=S.ui.filter,a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+weekCSV()],{type:'text/csv'}));a.download=`hakot-weekly-report-${f==='all'?'city':Bg(f).name.toLowerCase().replace(/\W+/g,'-')}-${(d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)(wkStart(S.wk||0))}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)},
+ brqOpen:()=>{const f=S.ui.filter;if(f==='all')return;S.ui.sec='pq';if(S.ui.brq!==f){S.ui.brq=f;const bf=$('#brqForm');bf.innerHTML=brqFormHTML(f);bf.hidden=false}setTimeout(()=>{$('#brqForm').scrollIntoView({block:'nearest'});$('#brqHH').focus()},0)},
+ brqR:(d,b)=>{$$('#brqR button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})},
+ brqClose:()=>{S.ui.brq=null},
+ brqSend:()=>{const hid=$('#brqHH').value,r=$('#brqR button.on')?.dataset.r||BRQR[0],note=$('#brqNote').value.trim().slice(0,300);if(!hid)return;S.ui.brq=null;fileBrgyReq(hid,r,note)},
  selTruck:d=>{S.ui.sel=S.ui.sel===d.id?null:d.id},
  reqP:d=>{S.ui.reqP=d.p},svcP:d=>{S.ui.svcP=d.p},evP:d=>{S.ui.evP=d.p},
  approve:d=>{const R=S.reps.find(r=>r.id===d.r);if(R)approveReport(R,d.t)},
@@ -1672,11 +1818,12 @@ $('#presBtn').onclick=()=>togglePres($('#pres').hidden);
 $('#play').onclick=togglePlay;
 $('#speed').onchange=e=>{S.speed=+e.target.value};
 $('#views').onclick=e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)};
-$('#rPick').onchange=e=>{S.ui.resHH=e.target.value;suReset();S.ui.df.res=newDF();S.ui.rate={stars:0,tags:[]};S.ui.rUnread=0;bump()};
+$('#rPick').onchange=e=>{S.ui.resHH=e.target.value;suReset();S.ui.df.res=newDF();S.ui.rate={stars:0,tags:[],note:''};S.ui.rUnread=0;bump()};
 $('#dPick').onchange=e=>{S.ui.drvTruck=e.target.value;S.ui.navView='follow';S.ui.df.drv=newDF();S.ui.dUnread=0;bump()};
 $('#dFilter').onchange=e=>{S.ui.filter=e.target.value;S.ui.sel=null;bump()};
 $('#setAuto').onchange=e=>{S.set.auto=e.target.checked;if(S.set.auto)S.decs.filter(d=>d.status==='open').forEach(d=>applyDecision(d,decOptions(T(d.truck)).rec,true));bump()};
 $('#setManual').onchange=e=>{S.set.manual=e.target.checked;bump()};
+document.addEventListener('input',e=>{if(e.target.id==='rNote')S.ui.rate.note=e.target.value});
 $('#donOther').oninput=e=>{S.don.other=e.target.value;S.don.amt=e.target.value?0:S.don.amt;renderDon()};
 $('#setRandom').onchange=e=>{S.set.random=e.target.checked};
 [['suPhone','suSend'],['suCode','suVerify']].forEach(([i,a])=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ACT[a]({});bump()}}));
@@ -1701,10 +1848,10 @@ function init(){
  Object.assign(S,{t:410,day:3,wk:0,running:false,speed:+$('#speed').value||.25,ver:1,drawn:0,zver:1,sn:0,advanced:false,
   trucks:TRK.map(t=>({...t})),past:[],press:[],reps:[],decs:[],rates:[],log:[],emg:[],closures:[],dump:[],idc:{em:502,rc:701,id:801,vr:301},inbox:{},dinbox:{},later:[],silent:true,
   set:{auto:$('#setAuto').checked,manual:$('#setManual').checked,random:$('#setRandom').checked}});
- Object.assign(S.ui,{drvTruck:'HK-01',sel:null,rate:{stars:0,tags:[]},rUnread:0,dUnread:0,steps:{},df:{res:newDF(),drv:newDF()},cpick:null,dSel:null,duP:'open',roadEdges:null,navOpen:false,navView:'follow',stepCur:null,hudOff:false,manualByStep:false});
+ Object.assign(S.ui,{drvTruck:'HK-01',sel:null,rate:{stars:0,tags:[],note:''},rUnread:0,dUnread:0,steps:{},df:{res:newDF(),drv:newDF()},cpick:null,dSel:null,duP:'open',roadEdges:null,navOpen:false,navView:'follow',stepCur:null,hudOff:false,manualByStep:false});
  CLOSED.clear();RC.clear();
  S.don={amt:100,other:'',pay:'GCash',last:null,list:[50,100,250,100,500,50,100,250,100,50,1000,100,250,100].map((amt,i)=>({hh:null,amt,pay:['GCash','Maya','Card'][i%3],t:400,day:S.day-1}))};$('#donOther').value='';
- build();seedIncidents();seedHistory();genRoutes(S.day);
+ build();seedIncidents();seedHistory();seedWeekHist();genRoutes(S.day);
  const h3=T('HK-03').route[1];if(h3)h3.forceSkip='Road blocked / no access';
  S.ui.resHH='H1';
  while(S.t<START)step(.05);

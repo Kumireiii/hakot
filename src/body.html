@@ -316,6 +316,7 @@
    <div class="dhead">
     <svg class="mascot" viewBox="0 0 262 216" aria-hidden="true"><use href="#logo"/></svg><div class="dht"><h1 id="dTitle">City of San Pedro · <em>CENRO</em></h1><p id="dSub"></p></div>
     <label class="dfilter">Viewing <select id="dFilter"></select></label>
+    <button class="btn sm dreq" id="dReqBtn" data-act="brqOpen" hidden><svg class="i" aria-hidden="true"><use href="#i-truck"/></svg>Request pickup</button>
    </div>
    <div class="ebars" id="dEmg" hidden></div>
    <div class="kpis" id="dKpis"></div>
@@ -331,6 +332,7 @@
      <button data-act="sec" data-s="ids"><svg class="i"><use href="#i-id"/></svg>ID review<span class="cnt" id="cIds"></span></button>
      <button data-act="sec" data-s="zones"><svg class="i"><use href="#i-cal"/></svg>Zones &amp; schedules</button>
      <button data-act="sec" data-s="eval"><svg class="i"><use href="#i-chart"/></svg>Service evaluation</button>
+     <button data-act="sec" data-s="wk"><svg class="i"><use href="#i-list"/></svg>Weekly report</button>
     </nav>
     <div class="dmain" id="dMain">
      <section class="sec" data-sec="live">
@@ -351,6 +353,7 @@
      </section>
      <section class="sec" data-sec="pq">
       <div class="sh"><h2>Priority queue</h2><p id="pqP">Missed-pickup reports from residents. Approving inserts the stop at the front of a truck's route.</p></div>
+      <div id="brqForm" hidden></div>
       <div class="pq" id="pqList"></div>
      </section>
      <section class="sec" data-sec="rsg">
@@ -379,6 +382,11 @@
       <div class="sh"><h2 id="evH">Service evaluation</h2><div class="seg"><button data-act="evP" data-p="today">Today</button><button data-act="evP" data-p="week">This week</button></div><p>System numbers next to what residents say.</p></div>
       <div id="evBody" class="stack"></div>
      </section>
+     <section class="sec" data-sec="wk" id="wkSec">
+      <div class="sh"><h2 id="wkH">Weekly report</h2><div class="row wkx"><button class="btn sm" data-act="wkPrint"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Print or save as PDF</button><button class="btn sm" data-act="wkCSV"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Download spreadsheet (CSV)</button></div><p id="wkP"></p></div>
+      <p class="sm mut wkSim">Simulated data</p>
+      <div id="wkBody" class="stack"></div>
+     </section>
     </div>
    </div>
   </div>
@@ -393,7 +401,9 @@
     <li><svg class="i"><use href="#i-swap"/></svg><span>Reassignment options when a truck's weight sensor says it is full.</span></li>
     <li><svg class="i"><use href="#i-alert"/></svg><span>SOS alerts, floods and road closures, with trucks rerouted around them.</span></li>
     <li><svg class="i"><use href="#i-id"/></svg><span>An ID review queue: barangay staff approve new residents before they can use the app.</span></li>
-    <li><svg class="i"><use href="#i-chart"/></svg><span>Service evaluation: system numbers next to resident ratings.</span></li>
+    <li><svg class="i"><use href="#i-chart"/></svg><span>Service evaluation: system numbers next to resident ratings and their comments.</span></li>
+    <li><svg class="i"><use href="#i-list"/></svg><span>A weekly report: missed pickups and why, ratings, and what to mobilize, ready for the monthly report.</span></li>
+    <li><svg class="i"><use href="#i-truck"/></svg><span>Barangay officials can request a pickup themselves when they need to step in.</span></li>
    </ul>
   </aside>
  </section>

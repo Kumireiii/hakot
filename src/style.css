@@ -859,3 +859,40 @@ body{background-attachment:fixed}
 .idfacts>span{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .gate #suIdType button[aria-pressed=true]{background:var(--gradT);color:#fff;border-color:transparent}
 .gate .fbc h3 .i,.fbc .i,.fblink .i{color:#1877f2}
+
+/* rating comment, barangay pickup request, weekly report */
+.rnl{display:block;margin:4px 0}
+.rnote{margin-top:6px;padding-left:10px;border-left:3px solid var(--line);font-style:italic}
+.dreq{background:#fff;color:var(--deep);border:0}
+.dreq:hover{background:#f1f8ec}
+.brq{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;box-shadow:inset 4px 0 0 var(--brand)}
+.tag.brg{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
+.wkx{gap:8px}
+.tiles.wkt{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tile b small{font-size:.55em;color:var(--mut);font-weight:600}
+@container (max-width:699px){.tiles.wkt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wkSim{margin:-4px 0 8px}
+.wkg{align-items:stretch}
+.vb{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:170px;margin-top:8px}
+.vbc{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.vbc b{font-size:13px;min-height:18px}
+.vbt{flex:1;width:100%;max-width:36px;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.vbt i{display:block;width:100%;background:var(--bad);border-radius:4px 4px 0 0}
+.vbc.fut .vbt{border-bottom-style:dashed}
+.vbc.fut span.sm{color:var(--mut)}
+.hbs{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr 28px;gap:8px;align-items:center;font-size:13px}
+.hbl{line-height:1.2}
+.hbt{height:12px;background:var(--soft);border-radius:4px;overflow:hidden}
+.hbt i{display:block;height:100%;background:var(--brand);border-radius:0 4px 4px 0}
+.hbt i.lo{background:var(--bad)}
+.hb b{text-align:right}
+.wkq+.wkq{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.wkm ol{margin:6px 0 8px;padding-left:20px;gap:8px}
+.tbl tr.tot td{border-top:2px solid var(--line)}
+@media print{
+ body.printwk *{visibility:hidden!important}
+ body.printwk #wkSec,body.printwk #wkSec *{visibility:visible!important}
+ body.printwk #wkSec{position:absolute;left:0;top:0;width:100%;display:block!important}
+ body.printwk .wkx{display:none!important}
+}
